@@ -4,16 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>RIO LOKO 3D</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e88d8">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{overflow:hidden;touch-action:none;font:bold 13px system-ui,sans-serif;color:#fff;text-shadow:1px 1px 2px #000}
 canvas{display:block}
 [hidden]{display:none!important}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,#0006 100%);z-index:0}
 #hud{position:fixed;top:8px;left:8px;pointer-events:none}
 #barra{width:130px;height:14px;border:2px solid #fff;border-radius:7px;background:#0008;overflow:hidden}
 #vida{height:100%;background:#2d5}
@@ -39,9 +35,18 @@ canvas{display:block}
 .tela{position:fixed;inset:0;z-index:9;display:flex;overflow:auto;padding:10px;background:#000c;touch-action:pan-y}
 .tela>div{margin:auto;width:min(320px,100%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .tela button{width:100%;padding:7px;border:0;border-radius:10px;background:#fd0;color:#000;font:bold 14px system-ui}
+.cinema #hud,.cinema #bMenu,.cinema #mapa,.cinema #topo,.cinema #joy,.cinema #botoes,.cinema #olhar{display:none}
+#cena{position:fixed;inset:0;z-index:12}
+#cena .bar{position:absolute;left:0;right:0;height:17vh;background:#000}
+#cena .t{top:0}
+#cena .b{bottom:0;display:flex;flex-direction:column;justify-content:center;padding:0 5vw}
+#quem{color:#fd0;font-size:13px}
+#texto{font-size:13px;line-height:1.25}
+#pular{position:absolute;top:calc(17vh + 6px);right:10px;background:#0008;border:1px solid #fff;color:#fff;border-radius:8px;padding:4px 10px;font:bold 12px system-ui}
 </style>
 </head>
 <body>
+<div id="vig"></div>
 <div id="hud"><div id="barra"><div id="vida"></div></div><div id="barra2"><div id="col"></div></div><div id="grana"></div><div id="estrelas"></div><div id="arma"></div></div>
 <button id="bMenu">☰</button>
 <canvas id="mapa" width="110" height="110"></canvas>
@@ -55,6 +60,7 @@ canvas{display:block}
 <button id="bRoubar" style="background:#93c">Roubar</button>
 <button id="bTiro" style="background:#d33">Atirar</button>
 </div>
+<div id="cena" hidden><div class="bar t"></div><button id="pular">Pular ⏭</button><div class="bar b"><b id="quem"></b><span id="texto"></span></div></div>
 <div class="tela" id="inicio"><div><h1>🌴 RIO LOKO 3D 🌴</h1><p id="resumo"></p><button id="bCont">▶ CONTINUAR</button><button id="bNovo">🆕 NOVO JOGO</button><p><small>🟡 missões livres · 💗 modo história · 🟢 armarias · 🏢 imobiliária<br>Arraste o dedo no lado direito da tela pra olhar em volta.</small></p></div></div>
 <div class="tela" id="loja" hidden><div></div></div>
 <div class="tela" id="morte" hidden><div><h1>VOCÊ DANÇOU 💃</h1><p>Metade da grana ficou no hospital.</p></div></div>
@@ -71,7 +77,7 @@ const dSeg=(px,pz,ax,az,bx,bz)=>{
   const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?lim(((px-ax)*dx+(pz-az)*dz)/l,0,1):0;
   return Math.hypot(px-ax-dx*t,pz-az-dz*t);
 };
-const XMIN=-880,XMAX=880,ZMIN=-1090,ZMAX=226;
+const XMIN=-1300,XMAX=1300,ZMIN=-1500,ZMAX=226;
 
 // ===== CENA =====
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -81,9 +87,9 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xcfe9f7);
 scene.fog=new THREE.Fog(0xcfe9f7,160,430);
 const camera=new THREE.PerspectiveCamera(65,1,1,470);
-const sol=new THREE.DirectionalLight(0xfff1d6,.55);
+const sol=new THREE.DirectionalLight(0xfff1d6,.6);
 sol.position.set(30,60,20);
-scene.add(sol,new THREE.HemisphereLight(0xdff1ff,0x6b5a46,.75));
+scene.add(sol,new THREE.HemisphereLight(0xdff1ff,0x6b5a46,.72));
 const ceu=new THREE.Mesh(new THREE.SphereGeometry(450,16,10),new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));
 {
   const sp=ceu.geometry.attributes.position,k=[],a=new THREE.Color(0x2f7fd6),b=new THREE.Color(0xcfe9f7),c=new THREE.Color();
@@ -147,6 +153,14 @@ function sombra(g,sx,sz){
   o.position.y=.06;
   g.add(o);
 }
+const nuvens=[]; // nuvens passando
+for(let i=0;i<26;i++){
+  const g=new THREE.Group();
+  for(let k=0;k<3;k++)m('esf',0xffffff,rnd(30,55),rnd(10,16),rnd(20,35),rnd(-25,25),rnd(-3,3),rnd(-12,12),g);
+  g.position.set(rnd(-1500,1500),rnd(190,260),rnd(-1500,200));
+  scene.add(g);
+  nuvens.push(g);
+}
 
 // ===== DADOS =====
 const CORES=[0xe76f51,0x2a9d8f,0xe9c46a,0xf4a261,0x8ecae6,0xc77dff,0xeeeeee];
@@ -181,16 +195,20 @@ const MAXE=4; // 5ª estrela só com a base militar (futuro)
 const HILLS=[ // x,z,raio,altura,platô,favela
   [-170,-120,125,32,22,1],[-600,-250,300,105,18],
   [-200,-520,100,26,0],[300,-430,60,18,0],[-130,-650,60,22,0],
-  [400,-420,120,45,30],[680,-480,150,60,0],[-250,-820,180,80,0],[200,-900,200,95,0],[620,-850,160,70,0],[-700,-760,200,100,0],[-80,-1020,150,60,0]
+  [400,-420,120,45,30],[680,-480,150,60,0],[-250,-820,180,80,0],[200,-900,200,95,0],[620,-850,160,70,0],[-700,-760,200,100,0],[-80,-1020,150,60,0],
+  [-700,-1300,260,120,60],[-1050,-1000,240,100,0],[1000,-500,230,90,0],[1150,-950,250,100,0],[600,-1300,240,95,0],[-300,-1350,200,70,0],[1000,-1350,230,85,0],[-1100,-300,200,75,0]
 ];
 const MX=-170,MZ=-120;
 const CR={x:-600,z:-250};
+const HOTEL={x:-700,z:-1300},PORTO={x:1180,z:150},REDA={x:95,z:-120};
 const DES={x:-75,z:-28},TIO={x:-52,z:-72},CHI={x:MX+6,z:MZ+6},DEL={x:178,z:58};
 const MER={x:-230,z:60},MDEL={x:-230,z:73};
 const GAR=[[121,159,1.57],[128,159,1.57],[135,159,1.57]];
 const ESC=[[-58,-62],[-92,-82],[-86,-122],[-118,-138],[-112,-176],[-148,-178],[-160,-152],[-170,-135]];
 const ESTR=[[-296,-250],[-340,-232],[-390,-262],[-440,-236],[-490,-258],[-540,-244],[-584,-250]];
+const ESTR2=Array.from({length:23},(_,k)=>{const a=.6+k*.33,r=255-k*8.4;return [HOTEL.x+Math.sin(a)*r,HOTEL.z+Math.cos(a)*r]});
 const RACHA=[[-20,150],[100,150],[230,150],[230,60],[140,60],[50,60],[50,150]];
+const INTRO=['|Rio de Janeiro. Cidade maravilhosa... e cheia de problemas.','|Loko acabou de chegar com uma mochila, R$ 1.500 e muita fome de pastel.','Tio Zé (rádio)|Sobrinho! Vem pro morro! Segue o marcador rosa 💗 no mapa que eu te explico tudo.'];
 const IMOVEIS=[
   {id:'morro',n:'Barraco Reformado (Morro)',preco:25000,x:-66,z:-45,w:9,d:8,h:3.6,cor:0xe8c07d,porta:0,sp:[-66,-37]},
   {id:'botafogo',n:'Apê em Botafogo',preco:55000,x:365,z:126,w:14,d:10,h:7,cor:0xd7c4a3,porta:0,sp:[365,139]},
@@ -245,67 +263,121 @@ const MISSOES=[
   {n:'Selfie com o Cristo',x:-285,z:-262,t:150,r:15000,
    i:'Turista: "Quero uma selfie com o Cristo Redentor! Me leva lá em cima?" 📸',
    p:[{k:'ir',x:-575,z:-250,txt:'✝️ Suba o Corcovado até o Cristo Redentor',msg:'Que vista! O Rio inteiro lá embaixo! 📸'}]},
-  // ---- modo história (20 capítulos) ----
+  // ---- modo história (28 capítulos) ----
   {h:1,n:'Chegada no Morro',x:-64,z:-56,t:150,r:5000,
-   i:'Tio Zé: "Bem-vindo ao morro, Loko! Sobe a escadaria até o topo que eu te mostro quem manda aqui."',
+   i:'Tio Zé: "Bem-vindo ao morro, Loko!"',
+   c:['Tio Zé|Fala, sobrinho! Bem-vindo à comunidade do morro.','Tio Zé|Aqui o sol nasce pra todo mundo... menos pro Barão, o dono do crime da cidade.','Tio Zé|Sobe a escadaria até o topo. Lá de cima eu te mostro tudo.'],
    p:[{k:'ir',x:MX,z:MZ+10,txt:'🪜 Suba a escadaria até o topo do morro'}]},
   {h:2,n:'Ferramenta de Trabalho',x:MX+12,z:MZ+12,t:300,r:4000,
-   i:'Tio Zé: "Sem arma no morro ninguém respeita. Passa na armaria do pé do morro e compra uma."',
+   i:'Tio Zé: "Sem arma ninguém respeita."',
+   c:['Tio Zé|Olha o Rio inteiro aos nossos pés! E lá no norte, a mansão do Barão.','Tio Zé|Sem arma ninguém te respeita. Passa na armaria do pé do morro e compra uma.'],
    p:[{k:'arma',txt:'🔫 Compre uma arma na armaria do morro (🟢)'}]},
   {h:3,n:'A Dívida do Tio',x:-50,z:12,t:220,r:10000,
-   i:'Tio Zé: "Devo uma grana pro Barão. Assalta o mercadinho do centro e a gente paga!" 🛒',
+   i:'Tio Zé: "Devo uma grana pro Barão." 🛒',
+   c:['Tio Zé|Tenho vergonha, sobrinho... eu devo uma grana pro Barão.','Tio Zé|Se eu não pagar até amanhã, ele toma o morro inteiro.','Loko|Relaxa, tio. O mercadinho do centro tá sem segurança. Eu resolvo.'],
    p:[{k:'rob',n:'Mercadinho',txt:'🛒 Roube o caixa do mercadinho (Roubar)'},{k:'fug',e:2,txt:'🚨 Despiste a polícia'}]},
   {h:4,n:'Limpa no Beco',x:-130,z:5,t:200,r:12000,ini:{x:-190,z:5,n:6,r0:6,r1:20,hp:50},
-   i:'Dona Neide: "O Barão mandou uns bandidos pro beco. Dá um jeito neles!" 💀',
+   i:'Dona Neide: "O Barão mandou bandidos pro beco!" 💀',
+   c:['Dona Neide|Loko! O Barão mandou uns bandidos pro beco, tão assustando as crianças!','Dona Neide|Dá um jeito neles, pelo amor de Deus!'],
    p:[{k:'mata',txt:'💀 Elimine os bandidos do Barão no beco'}]},
   {h:5,n:'O Carro do Barão',x:50,z:-100,t:260,r:8000,carro:[53,-130,0x111111,2],
-   i:'Tio Zé: "O Barão tem um Opala preto. Rouba e leva até a mansão dele, lá no norte!" 🚘',
+   i:'Tio Zé: "Rouba o Opala preto do Barão!" 🚘',
+   c:['Tio Zé|Um capanga arrependido me contou: o xodó do Barão é um Opala preto.','Tio Zé|Rouba o carro e leva pra mansão dele, no norte. Quero ver a cara dele!'],
    p:[{k:'car',txt:'🚘 Roube o Opala preto do Barão (Centro)'},{k:'ir',x:95,z:-548,car:1,txt:'🏰 Leve o Opala até a Mansão do Barão (norte)'}]},
   {h:6,n:'Racha da Serra',x:140,z:-535,t:70,r:10000,
-   i:'Capanga do Barão: "Quer entrar? Ganha o racha em volta da mansão, 2 voltas!" 🏁',
+   i:'Capanga: "Ganha o racha e entra!" 🏁',
+   c:['Capanga|Ei, esse Opala é do chefe! Cê tá doido?','Capanga|Quer entrar na mansão? Ganha de mim no racha. Duas voltas. Perdeu, dançou.'],
    p:[[140,-660],[50,-660],[50,-560],[140,-560],[140,-660],[50,-660],[50,-560]].map(([x,z],i)=>({k:'ir',x,z,car:1,txt:`🏁 Checkpoint ${i+1}/7 (de carro!)`}))},
-  {h:7,n:'Invasão da Mansão',x:95,z:-566,t:240,r:15000,ini:{x:95,z:-598,n:6,r0:6,r1:24,hp:60},
-   i:'Tio Zé (rádio): "Agora é guerra! Mata os seguranças da mansão!" 💀',
+  {h:7,auto:1,n:'Invasão da Mansão',x:95,z:-566,t:240,r:15000,ini:{x:95,z:-598,n:6,r0:6,r1:24,hp:60},
+   i:'Tio Zé (rádio): "Agora é guerra!" 💀',
+   c:['Capanga|Impossível! Segurança! Pega esse moleque!','Tio Zé (rádio)|Agora é guerra, Loko! Limpa a mansão!'],
    p:[{k:'mata',txt:'💀 Elimine os seguranças da mansão'}]},
-  {h:8,n:'O Cofre do Barão',x:95,z:-586,t:300,r:20000,
-   i:'Tio Zé (rádio): "O cofre dele tá no fundo da casa. Arromba e some!" 💰',
+  {h:8,auto:1,n:'O Cofre do Barão',x:95,z:-586,t:300,r:20000,
+   i:'Tio Zé (rádio): "Arromba o cofre e some!" 💰',
+   c:['Tio Zé (rádio)|O cofre do Barão fica no fundo da casa. Arromba e some!'],
    p:[{k:'rob',n:'Cofre do Barão',txt:'💰 Arrombe o cofre do Barão (Roubar)'},{k:'fug',e:3,txt:'🚨 Fuja da mansão!'}]},
-  {h:9,n:'Volta pro Morro',x:95,z:-545,t:240,r:12000,
-   i:'Tio Zé (rádio): "Volta pro morro, o Barão tá furioso e vem atrás de você!" 🏃',
+  {h:9,auto:1,n:'Volta pro Morro',x:95,z:-545,t:240,r:12000,
+   i:'Tio Zé (rádio): "Volta pro morro!" 🏃',
+   c:['Tio Zé (rádio)|Pegou a grana? Então corre pro morro! O Barão já tá sabendo!'],
    p:[{k:'ir',x:DES.x,z:DES.z,limpa:1,txt:'🏃 Volte pro esconderijo no morro'}]},
   {h:10,n:'Cerco no Morro',x:-64,z:-56,t:240,r:15000,ini:{x:MX,z:MZ+4,n:8,r0:10,r1:24,hp:55},
-   i:'Tio Zé: "A gangue do Barão invadiu o topo do morro! Defende nossa casa!" 💀',
+   i:'Tio Zé: "A gangue do Barão invadiu o topo!" 💀',
+   c:['Dona Neide|A gangue do Barão invadiu o topo do morro, Loko!','Tio Zé|Defende a nossa casa, sobrinho!'],
    p:[{k:'mata',txt:'💀 Expulse a gangue do topo do morro'}]},
   {h:11,n:'O Carro-Forte',x:140,z:-110,t:240,r:20000,carro:[143,-200,0x4b5320,7],
-   i:'Tio Zé: "O Barão transporta grana num carro-forte. Rouba e leva pro desmanche!" 🚛',
+   i:'Tio Zé: "Rouba o carro-forte do Barão!" 🚛',
+   c:['Tio Zé|O Barão guarda o dinheiro sujo num carro-forte. Se a gente roubar, ele quebra.'],
    p:[{k:'car',txt:'🚛 Roube o carro-forte do Barão (Centro)'},{k:'ir',x:DES.x,z:DES.z,car:1,txt:'🔧 Leve o carro-forte ao desmanche'}]},
   {h:12,n:'Polícia Comprada',x:60,z:150,t:180,r:25000,
-   i:'Tio Zé: "O Barão pagou a polícia pra nos caçar. Destrói 5 viaturas!" 🚓',
+   i:'Tio Zé: "O Barão pagou a polícia!" 🚓',
+   c:['|Ferido no orgulho, o Barão compra a polícia inteira e manda caçar o Loko.','Tio Zé|Eles tão com tudo! Destrói as viaturas antes que cerquem o morro!'],
    p:[{k:'cacar',n:5,txt:'🚓 Destrua 5 viaturas do Barão'}]},
   {h:13,n:'Banco do Povo',x:-280,z:98,t:260,r:50000,reviver:'Banco do Povo',
-   i:'Tio Zé: "Precisamos de grana pra guerra. O Banco do Povo é o alvo!" 🏦',
+   i:'Tio Zé: "Precisamos de grana pra guerra!" 🏦',
+   c:['Tio Zé|Guerra custa caro. O Banco do Povo é pequeno, mas rende uma boa grana.'],
    p:[{k:'rob',n:'Banco do Povo',txt:'🏦 Arrombe o cofre do Banco do Povo (Roubar)'},{k:'ir',x:DES.x,z:DES.z,limpa:1,txt:'🚨 Fuja pro esconderijo no morro!'}]},
   {h:14,n:'Rumo ao Corcovado',x:-290,z:-238,t:120,r:15000,
-   i:'Dona Marta (rádio): "Me encontra no Cristo Redentor, no alto do Corcovado. Vem de carro!" ✝️',
+   i:'Dona Marta (rádio): "Me encontra no Cristo!" ✝️',
+   c:['Dona Marta (rádio)|Loko, aqui é a Marta, repórter. Tenho provas de que o Barão compra a polícia.','Dona Marta (rádio)|Me encontra no Cristo Redentor, no alto do Corcovado. Vem de carro!'],
    p:[{k:'ir',x:-575,z:-250,car:1,txt:'✝️ Suba o Corcovado de carro até o Cristo'}]},
-  {h:15,n:'Emboscada no Cristo',x:CR.x+10,z:CR.z-12,t:200,r:20000,ini:{x:CR.x+16,z:CR.z,n:7,r0:8,r1:18,hp:55},
-   i:'Dona Marta: "É uma armadilha do Barão! Atira neles!" 💀',
+  {h:15,auto:1,n:'Emboscada no Cristo',x:CR.x+10,z:CR.z-12,t:200,r:20000,ini:{x:CR.x+16,z:CR.z,n:7,r0:8,r1:18,hp:55},
+   i:'Dona Marta: "É uma armadilha!" 💀',
+   c:['Dona Marta|Eu avisei... é uma armadilha do Barão! Atira neles, Loko!'],
    p:[{k:'mata',txt:'💀 Elimine os capangas aos pés do Cristo'}]},
   {h:16,n:'Entrega na Barra',x:300,z:150,t:100,r:15000,
-   i:'Dona Marta: "Leve essa encomenda pelos 3 pontos da Zona Oeste, rápido!" 📦',
+   i:'Dona Marta: "Entregue as provas, rápido!" 📦',
+   c:['Dona Marta|Valeu por me salvar! Preciso entregar cópias das provas a três contatos da Zona Oeste. Rápido!'],
    p:[[520,150],[770,60],[410,-210]].map(([x,z],i)=>({k:'ir',x,z,car:1,txt:`📦 Entrega ${i+1}/3 (de carro!)`}))},
   {h:17,n:'O Grande Assalto',x:110,z:56,t:300,r:50000,reviver:'Banco Central',
-   i:'Dona Marta: "Chegou a hora. O cofre do Banco Central vai financiar o fim do Barão!" 🏦',
+   i:'Dona Marta: "O cofre do Banco Central!" 🏦',
+   c:['Dona Marta|O Barão guarda a fortuna no Banco Central. Se a gente limpar o cofre, ele perde o poder.','Dona Marta|É arriscado, Loko. Mas é agora ou nunca.'],
    p:[{k:'rob',n:'Banco Central',txt:'🏦 Arrombe o cofre do Banco Central (Roubar)'},{k:'ir',x:DES.x,z:DES.z,limpa:1,txt:'🚨 Fuja pro esconderijo no morro!'}]},
   {h:18,n:'Compras de Guerra',x:-150,z:60,t:200,r:10000,
-   i:'Dona Marta: "Com tanta grana, vá ao Depósito do Zé, a oeste do morro, e se arme pesado." 🕶️',
+   i:'Dona Marta: "Se arme pesado!" 🕶️',
+   c:['Dona Marta|Com essa grana toda, vai no Depósito do Zé, a oeste do morro, e se arme pesado.','Dona Marta|O Barão vem com tudo. A batalha final está próxima.'],
    p:[{k:'ir',x:MER.x,z:MER.z,txt:'🕶️ Vá ao Depósito do Zé (oeste do morro)'}]},
   {h:19,n:'O Cerco do Barão',x:-100,z:-10,t:300,r:40000,
-   i:'Barão (rádio): "Você não escapa, moleque! Mandei o Caveirão!" 🚨',
+   i:'Barão (rádio): "Mandei o Caveirão!" 🚨',
+   c:['Barão (rádio)|Você roubou o MEU dinheiro, moleque! Mandei o Caveirão e metade da polícia!','Barão (rádio)|Não existe lugar nesse Rio onde você possa se esconder!'],
    p:[{k:'fug',e:4,txt:'🚨 Sobreviva ao ataque do Barão (4★)'}]},
   {h:20,n:'O Confronto com o Barão',x:MX,z:MZ+14,t:300,r:150000,ini:{x:MX,z:MZ+4,n:9,r0:12,r1:22,hp:55,boss:320},
-   i:'Barão: "Você mexeu com a pessoa errada, moleque!" Derrote o Barão e a gangue dele! 👑',
-   p:[{k:'mata',txt:'👑 Derrote o Barão e seus capangas'}]}
+   i:'Barão: "Você mexeu com a pessoa errada!" 👑',
+   c:['Barão|Você mexeu com a pessoa errada, moleque!','Tio Zé|É agora, Loko! Pelo morro!'],
+   f:['Barão|Impossível... eu só obedecia ordens... do Senador...','Dona Marta (rádio)|Senador Aurélio Cardoso? Então era ELE o chefão de tudo!','|O Barão caiu. Mas o verdadeiro vilão ainda estava na sombra...'],
+   p:[{k:'mata',txt:'👑 Derrote o Barão e seus capangas'}]},
+  {h:21,n:'O Telefone do Barão',x:MX-14,z:MZ+14,t:480,r:30000,reviver:'Delegacia',
+   i:'Dona Marta: "Roube o livro-caixa da Delegacia!" 🚔',
+   c:['Dona Marta (rádio)|Achei o celular do Barão. Tem mensagens do Senador Aurélio.','Dona Marta (rádio)|Ele quer derrubar o morro pra construir o Hotel Cristal. A polícia é dele.','Dona Marta (rádio)|Preciso do livro-caixa guardado na Delegacia da Zona Norte. Rouba de lá!'],
+   p:[{k:'rob',n:'Delegacia',txt:'🚔 Roube o livro-caixa da Delegacia (Zona Norte)'},{k:'fug',e:3,txt:'🚨 Fuja da polícia do Senador'}]},
+  {h:22,auto:1,n:'Rumo ao Porto',x:REDA.x,z:REDA.z,t:240,r:8000,
+   i:'Dona Marta: "Vá ao Porto!" ⚓',
+   c:['Dona Marta (rádio)|O livro-caixa confirma: o Senador contrabandeia armas pelo Porto.','Dona Marta (rádio)|Vai pro Porto, no extremo leste. Vem de carro!'],
+   p:[{k:'ir',x:PORTO.x-70,z:PORTO.z,car:1,txt:'⚓ Vá de carro até o Porto (extremo leste)'}]},
+  {h:23,auto:1,n:'Contrabando no Porto',x:PORTO.x-70,z:PORTO.z,t:240,r:20000,ini:{x:PORTO.x,z:PORTO.z,n:8,r0:10,r1:45,hp:60},
+   i:'Capanga: "Ninguém passa!" 💀',
+   c:['Capanga|Esse carregamento é do Senador! Ninguém passa!'],
+   p:[{k:'mata',txt:'💀 Elimine os contrabandistas do Senador'}]},
+  {h:24,n:'O Sequestro',x:REDA.x,z:REDA.z,t:200,r:30000,
+   i:'Dona Marta: "Sequestraram o Tio Zé!" 🚓',
+   c:['Dona Marta|Loko... o Senador sequestrou o Tio Zé!','Dona Marta|Ele tá num comboio rumo à Serra Alta. Destrói as escoltas antes que cheguem!'],
+   p:[{k:'cacar',n:5,txt:'🚓 Destrua 5 escoltas do comboio'}]},
+  {h:25,auto:1,n:'A Subida da Serra',x:-557,z:-1085,t:480,r:10000,
+   i:'Dona Marta: "Rumo ao Hotel Cristal!" 🏔️',
+   c:['Dona Marta (rádio)|O comboio sumiu pela serra. O destino é o Hotel Cristal, no alto da montanha.','Dona Marta (rádio)|É um caminho longo, de carro. Boa sorte!'],
+   p:[{k:'ir',x:HOTEL.x,z:HOTEL.z+34,car:1,txt:'🏔️ Suba a serra de carro até o Hotel Cristal'}]},
+  {h:26,auto:1,n:'Cerco ao Hotel',x:HOTEL.x,z:HOTEL.z+60,t:300,r:25000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:35,hp:60},
+   i:'Senador (rádio): "Seguranças!" 💀',
+   c:['Senador (rádio)|Quem diria... o moleque do morro chegou até aqui. Seguranças!'],
+   p:[{k:'mata',txt:'💀 Elimine os seguranças do hotel'}]},
+  {h:27,auto:1,n:'Libertar o Tio Zé',x:HOTEL.x,z:HOTEL.z+45,t:420,r:100000,
+   i:'Dona Marta: "Liberte o Tio Zé!" 🔓',
+   c:['Dona Marta (rádio)|O cativeiro deve ser dentro do hotel. Entra e liberta o Tio Zé!','Tio Zé|Sobrinho, o Senador guarda todas as provas num cofre. Se a gente pegar, ele cai!'],
+   p:[{k:'ir',x:HOTEL.x-18,z:HOTEL.z-6,txt:'🔓 Chegue ao cativeiro, dentro do hotel',msg:'Tio Zé: "Sobrinho! Eu sabia que você vinha!" 🥹'},{k:'rob',n:'Cofre do Senador',txt:'💰 Arrombe o cofre do Senador (provas!)'},{k:'fug',e:3,txt:'🚨 Fuja do hotel com o Tio Zé!'}]},
+  {h:28,auto:1,n:'O Fim do Senador',x:HOTEL.x+20,z:HOTEL.z+45,t:420,r:300000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:30,hp:60,boss:450},
+   i:'Senador: "Você é só um moleque de morro!" 👑',
+   c:['Senador|Você é só um moleque de morro... Acha que pode me derrubar?','Tio Zé|Dá o troco, Loko! Pelo morro!'],
+   f:['Senador|Não... meu hotel... meu poder...','Dona Marta|As provas estão na imprensa! O Senador foi preso e o morro está salvo!','Tio Zé|Você é o orgulho da família, sobrinho!','|E assim, Loko virou lenda: o rei do morro que salvou o Rio. FIM. 🌴'],
+   p:[{k:'mata',txt:'👑 Derrote o Senador e a guarda dele'}]}
 ];
 const HISTN=MISSOES.filter(q=>q.h).length;
 const PONTOS=[],ROUBOS=[],RES=[],tetos=[],VIAS=[],FAIXAS=[],BANCOS=[];
@@ -321,11 +393,11 @@ const mun=ARMAS.map((w,i)=>S.mun&&S.mun[i]>0?S.mun[i]:0);
 const casas=(Array.isArray(S.casas)?S.casas:[]).filter(id=>id==='galpao'||IMOVEIS.some(i=>i.id===id));
 const donos=(Array.isArray(S.donos)?S.donos:[]).filter(o=>o&&TIPOS[o.t]&&!TIPOS[o.t].oculto);
 const hist=(Array.isArray(S.hist)?S.hist:[]).filter(n=>Number.isInteger(n));
-let achou=!!S.achou,arma=S.arma>0&&mun[S.arma]>0?S.arma:0;
+let achou=!!S.achou,visto=!!S.visto,arma=S.arma>0&&mun[S.arma]>0?S.arma:0;
 const pct=()=>Math.round(hist.length/HISTN*100);
 const posSalva=S.pos&&Number.isFinite(S.pos.x)&&Number.isFinite(S.pos.z)?S.pos:null;
 let iniciado=false;
-const salvar=()=>{try{localStorage.setItem('rioloko3',JSON.stringify({grana,mun,arma,donos,casas,hist,achou,pos:iniciado?{x:J.x,z:J.z}:S.pos}))}catch(e){}};
+const salvar=()=>{try{localStorage.setItem('rioloko3',JSON.stringify({grana,mun,arma,donos,casas,hist,achou,visto,pos:iniciado?{x:J.x,z:J.z}:S.pos}))}catch(e){}};
 
 // ===== TERRENO E COLISÃO =====
 const altura=(x,z)=>{
@@ -350,7 +422,7 @@ const livre=(x,z,r)=>RES.every(q=>Math.hypot(x-q[0],z-q[1])>q[2]+r);
 const naRua=(x,z,m=5.4)=>VIAS.some(q=>q.v?(Math.abs(x-q.r)<m&&z>q.a-m&&z<q.b+m):(Math.abs(z-q.r)<m&&x>q.a-m&&x<q.b+m));
 const naFaixa=(x,z)=>FAIXAS.some(f=>x>f[0]&&x<f[1]&&z>f[2]&&z<f[3]);
 const dPath=(x,z)=>{let r=1e9;for(let i=0;i<ESC.length-1;i++)r=Math.min(r,dSeg(x,z,ESC[i][0],ESC[i][1],ESC[i+1][0],ESC[i+1][1]));return r};
-const dEstr=(x,z)=>{let r=1e9;for(let i=0;i<ESTR.length-1;i++)r=Math.min(r,dSeg(x,z,ESTR[i][0],ESTR[i][1],ESTR[i+1][0],ESTR[i+1][1]));return r};
+const dEstr=(x,z)=>{let r=1e9;for(const P of [ESTR,ESTR2])for(let i=0;i<P.length-1;i++)r=Math.min(r,dSeg(x,z,P[i][0],P[i][1],P[i+1][0],P[i+1][1]));return r};
 function piso(x,z){ // chão com degraus da escadaria
   let bd=1e9,bi=0,bt=0;
   for(let i=0;i<ESC.length-1;i++){
@@ -363,6 +435,7 @@ function piso(x,z){ // chão com degraus da escadaria
 }
 
 const cTerra=(x,z)=>{
+  if(x>1060&&z>90&&z<224)return 0x8f8f8f;
   if(z>224)return 0xd9bf86;
   if(z>185)return 0xf2d68a;
   if(z>155)return 0xcfcfcf;
@@ -389,20 +462,31 @@ function terreno(cx,cz,w,h,sx,sz){
   g.computeVertexNormals();
   scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})));
 }
-terreno(0,0,600,600,150,150);
-terreno(0,-500,600,400,150,100);
-terreno(0,-900,600,400,100,66);
-for(const cx of [-600,600]){terreno(cx,0,600,600,100,100);terreno(cx,-500,600,400,100,66);terreno(cx,-900,600,400,100,66)}
+for(const cx of [-1200,-600,0,600,1200])for(const [cz,h] of [[0,600],[-500,400],[-900,400],[-1300,400],[-1700,400]])terreno(cx,cz,600,h,cx||cz?100:150,cx||cz?(h>500?100:66):150);
 
-mf('box',0x1e88d8,3600,.2,400,0,0,435);      // mar
-capa(0x1e88d8,2);
-mf('box',0x5cab4a,3600,.1,3200,0,-.3,-500);  // horizonte
-mf('box',0xffffff,1760,.06,2.5,0,.13,233.5); // espuma
+// mar com ondas animadas
+const marTex=(()=>{
+  const c=document.createElement('canvas'),k=c.getContext('2d');
+  c.width=c.height=128;
+  k.fillStyle='#1e88d8';k.fillRect(0,0,128,128);
+  k.strokeStyle='#6cc0f5';k.lineWidth=3;
+  for(let i=0;i<5;i++){k.beginPath();for(let x=0;x<=128;x+=4)k.lineTo(x,12+i*24+5*Math.sin(x/128*12.566+i));k.stroke()}
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(190,31);
+  return t;
+})();
+const mar=new THREE.Mesh(new THREE.PlaneGeometry(3000,500),new THREE.MeshLambertMaterial({map:marTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+mar.rotation.x=-Math.PI/2;
+mar.position.set(0,.1,485);
+scene.add(mar);
+mf('box',0x5cab4a,6000,.1,4400,0,-.3,-900);  // horizonte
+mf('box',0xffffff,2600,.06,2.5,0,.13,233.5); // espuma
 capa(0xffffff,3);
 mf('esf',0x6b5b4b,110,200,110,150,0,300);    // Pão de Açúcar
 mf('esf',0x4f7a3a,70,90,70,40,0,330);
 mf('esf',0x5d5a52,90,150,70,-700,0,310);     // Pedra da Gávea
-for(let x=-880;x<=880;x+=80)mf('cone',0x3f6b3a,rnd(70,110),rnd(60,110),rnd(70,110),x,25,-1135);
+for(let x=-1300;x<=1300;x+=90)mf('cone',0x3f6b3a,rnd(70,110),rnd(60,110),rnd(70,110),x,25,-1750);
 
 // ===== RUAS E FAIXAS DE PEDESTRES =====
 function via(v,r,a,b){
@@ -411,11 +495,11 @@ function via(v,r,a,b){
   else{mf('box',0x44464c,b-a,.1,10,(a+b)/2,.01,r);mf('box',0xffd54a,b-a,.1,.3,(a+b)/2,.04,r)}
 }
 [-40,50,140,230].forEach(x=>via(1,x,-696,152));
-[320,410,500,590,680,770,860].forEach(x=>via(1,x,-285,152));
-[-210,-120,-30,60].forEach(z=>via(0,z,-46,880));
-via(0,150,-880,880);   // avenida da orla
-via(0,105,-880,-46);   // avenida oeste
-via(0,-250,-295,-46);  // estrada do Cosme Velho
+[320,410,500,590,680,770,860,950,1040,1130,1220].forEach(x=>via(1,x,-285,152));
+[-210,-120,-30,60].forEach(z=>via(0,z,-46,1300));
+via(0,150,-1300,1300);  // avenida da orla
+via(0,105,-1300,-46);   // avenida oeste
+via(0,-250,-295,-46);   // estrada do Cosme Velho
 via(0,-560,-45,235);via(0,-660,-45,235); // serra
 capa(0x44464c,1);capa(0xffd54a,2);
 function zebra(x,z,v){
@@ -428,14 +512,16 @@ for(const V of VIAS.filter(q=>q.v))for(const H of VIAS.filter(q=>!q.v)){
 }
 capa(0xf4f4f4,6);
 
-// estrada do Corcovado
-for(let i=0;i<ESTR.length-1;i++){
-  const ax=ESTR[i][0],az=ESTR[i][1],bx=ESTR[i+1][0],bz=ESTR[i+1][1],L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/6),yw=Math.atan2(bx-ax,bz-az);
-  for(let k=0;k<n;k++){
-    const x0=ax+(bx-ax)*k/n,z0=az+(bz-az)*k/n,x1=ax+(bx-ax)*(k+1)/n,z1=az+(bz-az)*(k+1)/n,h0=altura(x0,z0),h1=altura(x1,z1);
-    mf('box',0x3a3d42,8,.3,L/n+.6,(x0+x1)/2,(h0+h1)/2+.1,(z0+z1)/2,yw,-Math.atan2(h1-h0,L/n));
+function estrada(P){ // estrada de serra em degraus de asfalto
+  for(let i=0;i<P.length-1;i++){
+    const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1],L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/6),yw=Math.atan2(bx-ax,bz-az);
+    for(let k=0;k<n;k++){
+      const x0=ax+(bx-ax)*k/n,z0=az+(bz-az)*k/n,x1=ax+(bx-ax)*(k+1)/n,z1=az+(bz-az)*(k+1)/n,h0=altura(x0,z0),h1=altura(x1,z1);
+      mf('box',0x3a3d42,8,.3,L/n+.6,(x0+x1)/2,(h0+h1)/2+.1,(z0+z1)/2,yw,-Math.atan2(h1-h0,L/n));
+    }
   }
 }
+estrada(ESTR);estrada(ESTR2);
 
 // calçadão de Copacabana (pedras de ondas)
 {
@@ -453,22 +539,22 @@ for(let i=0;i<ESTR.length-1;i++){
   for(let i=0;i<=256;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,256);k.stroke();k.beginPath();k.moveTo(0,i);k.lineTo(256,i);k.stroke()}
   const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.repeat.set(117,2);
+  t.repeat.set(173,2);
   t.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(1760,30),new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(2600,30),new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   p.rotation.x=-Math.PI/2;
   p.position.set(0,.07,170);
   scene.add(p);
 }
-mf('box',0xd9d4c4,1760,.25,.7,0,.14,155.4);
-mf('box',0xd9d4c4,1760,.25,.7,0,.14,184.6);
+mf('box',0xd9d4c4,2600,.25,.7,0,.14,155.4);
+mf('box',0xd9d4c4,2600,.25,.7,0,.14,184.6);
 capa(0xd9d4c4,4);
-for(let x=-870;x<880;x+=30){ // postes e bancos
+for(let x=-1290;x<1300;x+=30){ // postes e bancos
   mf('cil',0x333333,.25,5,.25,x,2.5,157);
   mf('esf',0xfff2a8,.8,.8,.8,x,5.2,157);
-  if(((x+870)/30|0)%2===0)mf('box',0x7a4b2a,2.6,.45,.9,x+9,.5,160.5);
+  if(((x+1290)/30|0)%2===0)mf('box',0x7a4b2a,2.6,.45,.9,x+9,.5,160.5);
 }
-for(let x=-840;x<880;x+=80){ // quiosques
+for(let x=-1240;x<1300;x+=80){ // quiosques
   const c=pick(CORES);
   mf('box',0xf5f5f5,3.2,2.4,3.2,x,1.2,189);
   mf('cone',c,5,1.4,5,x,3.1,189,.39);
@@ -527,12 +613,14 @@ function arvore(x,z){
   const y=altura(x,z);
   mf('cil',0x8b5a2b,.7,4,.7,x,y+2,z);
   mf('esf',0x2e9e4f,3.4,2.6,3.4,x,y+4.6,z);
+  mf('esf',0x4fcf6e,2.2,1.7,2.2,x,y+5.7,z);
   solido(x-.4,x+.4,z-.4,z+.4,y+4);
 }
 function pessoa(camisa,calca){
   const g=new THREE.Group(),pele=pick([0xffdbac,0xf1c27d,0xc68642,0x8d5524,0x5c3a21]);
   m('box',camisa,.9,.9,.5,0,1.25,0,g);
   m('esf',pele,.7,.7,.7,0,2.05,0,g);
+  m('box',pick([0x111111,0x3b2a1a,0x8a5a2b,0xd9b44a]),.74,.26,.74,0,2.32,-.04,g);
   m('box',0x111111,.4,.08,.1,0,2.1,.32,g);
   for(const x of [-.57,.57])m('box',pele,.2,.8,.2,x,1.3,0,g);
   g.userData.p=[-.23,.23].map(x=>{
@@ -560,6 +648,7 @@ function carro(x,z,a,cor,t){
     m('box',0x223344,2.05,H*.62,L*.38,0,1.3+H*.55,-.3,g);
     m('box',0x223344,1.7,H*.62,L*.55,0,1.3+H*.55,-.3,g);
     m('box',0xffffaa,1.8,.2,.1,0,1,L/2,g);
+    m('box',0xcc2222,1.8,.2,.1,0,1,-L/2,g);
     for(const i of [-1.1,1.1])for(const k of [L*.3,-L*.3])m('cil',0x111111,1,.4,1,i,.5,k,g).rotation.z=Math.PI/2;
     sombra(g,2.6,L+.5);
   }
@@ -584,8 +673,9 @@ function imovel(im){
 }
 function predio(x,z,w,d,h,cor){
   mf('box',cor,w,h,d,x,h/2,z);
-  for(let y=3.5;y<h-1;y+=4)mf('box',0x335577,w+.2,1.5,d+.2,x,y,z);
-  mf('cil',0x999999,3,2.2,3,x+w*.2,h+1.1,z+d*.2);
+  mf('box',0xdedede,w+.4,.5,d+.4,x,h+.25,z);
+  for(let y=3.5;y<h-1;y+=4)mf('box',(y/4|0)%2?0x335577:0x4a6f94,w+.2,1.5,d+.2,x,y,z);
+  mf('cil',0x999999,3,2.2,3,x+w*.2,h+1.4,z+d*.2);
   solido(x-w/2,x+w/2,z-d/2,z+d/2,h);
 }
 function casinha(x,z,w,d,h){
@@ -627,7 +717,7 @@ function armaria(x,z,n){
 
 // ===== RESERVAS (lugares que as casas aleatórias não ocupam) =====
 RES.push([MX,MZ,30],[DES.x,DES.z,22],[-55,-4,14],[TIO.x,TIO.z,10],[-60,-22,7],[185,-45,16],[GALPAO.x,GALPAO.z,34],[265,20,34],[MER.x,MER.z,14],
-  [-150,-390,72],[-740,60,72],[-300,88,18],[-480,92,12],[CR.x,CR.z,40]);
+  [-150,-390,72],[-740,60,72],[-300,88,18],[-480,92,12],[CR.x,CR.z,40],[1000,42,24],[1190,160,100],[HOTEL.x,HOTEL.z,75]);
 IMOVEIS.forEach(im=>RES.push([im.x,im.z,14]));
 MISSOES.forEach(q=>{if(q.x<-47&&q.z>-300&&q.z<60)RES.push([q.x,q.z,7])});
 
@@ -642,7 +732,7 @@ for(const cx of [5,95,185,265])for(const cz of [-255,-165,-75,15,105])for(const 
 }
 // bairros a leste
 const ESPE={'455,15':1,'455,-75':1,'635,15':1,'725,-165':1,'545,15':1};
-for(const cx of [365,455,545,635,725,815])for(const cz of [-255,-165,-75,15,105]){
+for(const cx of [365,455,545,635,725,815,905,995,1085,1175,1265])for(const cz of [-255,-165,-75,15,105]){
   const pred=Math.random()<.25;
   for(const dx of [-24,0,24])for(const dz of [-24,0,24]){
     if(dz>0&&ESPE[cx+','+cz])continue;
@@ -653,7 +743,7 @@ for(const cx of [365,455,545,635,725,815])for(const cz of [-255,-165,-75,15,105]
   }
 }
 // bairros a oeste
-for(let x=-860;x<-310;x+=27)for(const z of [78,132]){
+for(let x=-1260;x<-310;x+=27)for(const z of [78,132]){
   const xx=x+rnd(-3,3),zz=z+rnd(-3,3);
   if(!livre(xx,zz,12)||bloqueado(xx,zz,6))continue;
   casinha(xx,zz,rnd(9,12),rnd(8,10),rnd(3.4,4.6));
@@ -664,14 +754,14 @@ for(let x=-290;x<-60;x+=27){
   casinha(xx,zz,rnd(9,12),rnd(8,10),rnd(3.4,4.6));
 }
 // prédios na orla (leste e oeste)
-for(const [a,b] of [[-870,-330],[330,870]])for(let x=a;x<b;x+=34){
+for(const [a,b] of [[-1270,-330],[330,1270]])for(let x=a;x<b;x+=34){
   const xx=x+rnd(-3,3),zz=128+rnd(-2,2);
   if(!livre(xx,zz,16)||bloqueado(xx,zz,8))continue;
   predio(xx,zz,rnd(16,22),rnd(14,18),rnd(14,34),pick(CORES));
 }
 // casas espalhadas em todo lugar
-for(let i=0,n=0;i<2500&&n<190;i++){
-  const x=rnd(XMIN+20,XMAX-20),z=rnd(-690,140);
+for(let i=0,n=0;i<4000&&n<260;i++){
+  const x=rnd(XMIN+20,XMAX-20),z=rnd(-1400,140);
   if(altura(x,z)>.3||naRua(x,z,12)||!livre(x,z,14)||Math.hypot(x-MX,z-MZ)<160||bloqueado(x,z,8))continue;
   casinha(x,z,rnd(9,12),rnd(8,10),rnd(3.4,4.6));
   n++;
@@ -699,6 +789,7 @@ placa('MARACANÃ',265,14,43.5,16,'#1d3557',0);
 banco(95,42,'Banco Central','BANCO CENTRAL',250000,4,8,4,600);
 banco(455,42,'Banco Carioca','BANCO CARIOCA',100000,3,6,3,420);
 banco(-300,88,'Banco do Povo','BANCO DO POVO',25000,2,4,3,300);
+banco(1000,42,'Delegacia','DELEGACIA',20000,3,5,3,300);
 armaria(95,-45,0);armaria(-55,-4,0);armaria(215,171,1);armaria(5,-135,0);armaria(545,45,0);
 // Concessionária
 casa(185,39,40,24,5.5,0xf1f5f9,{placa:'CONCESSIONÁRIA',fundo:'#1d3557',g:14,teto:0x457b9d,piso:0xcfd8e3});
@@ -749,6 +840,21 @@ for(const x of [-130,-90]){
   mf('box',0xffffff,.3,.3,8.3,x,3,75);
 }
 
+// ===== PORTO (leste) =====
+for(let ix=0;ix<6;ix++)for(const z of [100,122,180,202]){
+  if((ix+(z>150?1:0))%4===3)continue;
+  const x=1110+ix*32,hh=Math.random()<.4?2:1;
+  for(let k=0;k<hh;k++)mf('box',pick([0xc0392b,0x2980b9,0x27ae60,0xf39c12,0x7f8c8d,0x8e44ad]),12,3.2,3.4,x,1.6+k*3.2,z);
+  solido(x-6,x+6,z-1.7,z+1.7,hh*3.2);
+}
+for(const x of [1150,1230]){mf('box',0xd9a441,2.2,34,2.2,x,17,214);mf('box',0xd9a441,2,2,30,x,34,200)}
+mf('box',0x7a6a55,14,1.2,70,1130,.3,255); // píer
+mf('box',0x2b3a55,18,10,100,1190,2,300);  // navio
+mf('box',0x8a8f98,16,.6,96,1190,7.3,300);
+mf('box',0xf2f2f2,12,9,14,1190,12,325);
+mf('cil',0xc0392b,4,8,4,1190,19,325);
+for(let i=0;i<6;i++)mf('box',pick([0xc0392b,0x2980b9,0x27ae60,0xf39c12]),8,3.2,12,1190+(i%2?3.8:-3.8),9.2,262+Math.floor(i/2)*14);
+
 // ===== ÁREA DA HISTÓRIA (norte): serra, vila, lago e Mansão do Barão =====
 function muro(x0,x1,z0,z1,h){mf('box',0xf2f2f2,x1-x0,h,z1-z0,(x0+x1)/2,h/2,(z0+z1)/2);solido(x0,x1,z0,z1,h)}
 muro(65,125,-626,-624,3);
@@ -772,6 +878,20 @@ for(let i=0;i<8;i++)for(const s of [-1,1]){ // vila na estrada
   mf('box',pick(COR_F),w,h,d,x,h/2,z);
   mf('box',0xb5523b,w+.8,.6,d+.8,x,h+.3,z);
   solido(x-w/2,x+w/2,z-d/2,z+d/2,h+.6);
+}
+
+// ===== HOTEL CRISTAL (Serra Alta) =====
+{
+  const H=HOTEL,y=altura(H.x,H.z);
+  casa(H.x,H.z,60,30,12,0xf8f8f8,{placa:'HOTEL CRISTAL',fundo:'#0b3d91',g:9,teto:0x0b3d91,piso:0xe0e0e0});
+  for(const s of [-1,1]){mf('box',0xf0f0f0,8,28,8,H.x+s*34,y+14,H.z-8);solido(H.x+s*34-4,H.x+s*34+4,H.z-12,H.z-4,28)}
+  mf('box',0x4cc9f0,22,.2,10,H.x-34,y+.1,H.z+40);
+  capa(0x4cc9f0,2);
+  mf('box',0x555a60,12,5,2.4,H.x,y+2.5,H.z-12.5);
+  mf('box',0xffd000,3.4,3.4,.3,H.x,y+2,H.z-11.2);
+  solido(H.x-6,H.x+6,H.z-13.7,H.z-11.3,5);
+  roubo('Cofre do Senador',H.x,H.z-9,100000,100000,4,600,'🚨 O cofre do Senador foi arrombado! 💰',8);
+  pessoa(0xffffff,0x2f855a).position.set(H.x-18,y,H.z-6);
 }
 
 // ===== CORCOVADO E CRISTO REDENTOR =====
@@ -833,6 +953,15 @@ for(let gi=0,gx=-300;gx<=-20;gx+=9,gi++)for(let gj=0,gz=-300;gz<=40;gz+=9,gj++){
   if(Math.random()>(d<125?.88:.5)||dPath(x,z)<6||!livre(x,z,5))continue;
   barraco(x,z);
 }
+// Cristo Loko (topo do morro)
+{
+  const ch=altura(MX,MZ);
+  mf('box',0xdddddd,8,3,8,MX,ch+1.5,MZ);
+  mf('box',0xffffff,3,14,3,MX,ch+10,MZ);
+  mf('box',0xffffff,24,2.4,2.4,MX,ch+14,MZ);
+  mf('esf',0xffffff,3.4,3.4,3.4,MX,ch+18.2,MZ);
+  solido(MX-4,MX+4,MZ-4,MZ+4,ch+3);
+}
 
 // ===== ÁRVORES, COQUEIROS, GUARDA-SÓIS =====
 for(let i=0;i<110;i++){
@@ -845,8 +974,8 @@ for(let i=0;i<40;i++){
   if(d<35||d>120||dPath(x,z)<7||!livre(x,z,3)||bloqueado(x,z,3))continue;
   arvore(x,z);
 }
-for(let i=0,n=0;i<5000&&n<480;i++){ // mata e morros
-  const x=rnd(XMIN+10,XMAX-10),z=rnd(-1080,150),a=altura(x,z);
+for(let i=0,n=0;i<9000&&n<650;i++){ // mata e morros
+  const x=rnd(XMIN+10,XMAX-10),z=rnd(-1480,150),a=altura(x,z);
   if(a<3&&Math.random()>.1)continue;
   if(naRua(x,z,9)||Math.hypot(x-MX,z-MZ)<150||Math.hypot(x-CR.x,z-CR.z)<26||dEstr(x,z)<9||!livre(x,z,3)||bloqueado(x,z,3))continue;
   arvore(x,z);
@@ -857,7 +986,7 @@ for(let x=XMIN+8;x<XMAX;x+=18){
   for(let a=0;a<6;a++)mf('box',0x2e8b3a,.6,.15,3.4,x+Math.sin(a*1.047)*1.5,5.9,183+Math.cos(a*1.047)*1.5,a*1.047);
   solido(x-.3,x+.3,182.7,183.3,6);
 }
-for(let i=0;i<90;i++){
+for(let i=0;i<140;i++){
   const x=rnd(XMIN+10,XMAX-10),z=rnd(196,224);
   mf('cil',0xffffff,.15,2.4,.15,x,1.2,z);
   mf('cone',pick(CORES),3.2,1,3.2,x,2.7,z);
@@ -874,6 +1003,8 @@ function sortear(min,max,c=J,ped){ // ponto livre em volta de c
   return {x:c.x+3,z:c.z+3};
 }
 const jogador=pessoa(0xffdd00,0x1e40af);
+const ATORES={'Tio Zé':pessoa(0xffffff,0x2f855a),'Dona Marta':pessoa(0xd62828,0x222222),'Barão':pessoa(0x7a0000,0x111111),'Senador':pessoa(0x1d3557,0x111111),'Capanga':pessoa(0x111111,0x550000),'Dona Neide':pessoa(0xff66aa,0x663399)};
+for(const k in ATORES)ATORES[k].visible=false;
 const carros=[],policia=[],tiros=[],tirosIni=[],parts=[];
 const peds=Array.from({length:16},()=>({...sortear(6,60,J,1),a:rnd(0,6.28),t:0,tonto:0,medo:0,liso:0,hp:30,mesh:pessoa(pick(CORES),pick([0x333333,0x224488,0x883322]))}));
 function ruas(n,nMov){ // carros parados e andando pelas ruas
@@ -909,7 +1040,7 @@ const spawn=()=>{
   return {x:112,z:158};
 };
 let estrelas=0,pausado=true,tempo=0,semCrime=0,esperaPol=0,recarga=0,zoeira=12,correndo=false;
-let missao=null,podeMissao=true,naPonto=false,atirando=false,tMsg,menuTipo='',pend=0,crack=null,dica=false;
+let missao=null,podeMissao=true,naPonto=false,atirando=false,tMsg,menuTipo='',pend=0,crack=null,dica=false,cena=null;
 let camYaw=0,camPit=0,olhando=null,ox=0,oy=0;
 
 function msg(t,s=2.5){
@@ -937,6 +1068,47 @@ chinelo.position.set(CHI.x,altura(CHI.x,CHI.z)+.4,CHI.z);
 const alvo=new THREE.Mesh(G.cil,new THREE.MeshBasicMaterial({color:0xff00aa,transparent:true,opacity:.4,fog:false}));
 alvo.scale.set(3,30,3);
 scene.add(chinelo,alvo);
+
+// ===== CUTSCENES =====
+function tocarCena(linhas,fim){
+  cena={l:linhas,i:0,fim,ang:rnd(0,6.28),a:null};
+  pausado=true;soltar();
+  document.body.classList.add('cinema');
+  $('cena').hidden=false;
+  linhaCena();
+}
+function linhaCena(){
+  const [q,t]=cena.l[cena.i].split('|'),a=!/rádio/.test(q)&&ATORES[q.replace(/ \(.*\)/,'')];
+  $('quem').textContent=q?q+': ':'';
+  $('texto').textContent=t;
+  for(const k in ATORES)ATORES[k].visible=false;
+  cena.a=a||null;
+  if(a){
+    const x=J.x+Math.sin(J.a)*4.5,z=J.z+Math.cos(J.a)*4.5;
+    a.position.set(x,altura(x,z),z);
+    a.rotation.y=J.a+Math.PI;
+    a.visible=true;
+  }
+  cena.ang+=1.7;
+}
+function proxCena(){if(cena&&++cena.i<cena.l.length)linhaCena();else fimCena()}
+function fimCena(){
+  const f=cena&&cena.fim;
+  cena=null;
+  for(const k in ATORES)ATORES[k].visible=false;
+  document.body.classList.remove('cinema');
+  $('cena').hidden=true;
+  pausado=false;
+  if(f)f();
+}
+function orbita(dt){
+  cena.ang+=dt*.25;
+  const k=cena.a?2.2:0,fx=J.x+Math.sin(J.a)*k,fz=J.z+Math.cos(J.a)*k,r=cena.a?9:15,cx=fx+Math.sin(cena.ang)*r,cz=fz+Math.cos(cena.ang)*r;
+  camera.position.set(cx,Math.max(J.y+(cena.a?3.2:7),altura(cx,cz)+2),cz);
+  camera.lookAt(fx,J.y+2,fz);
+}
+$('cena').onclick=proxCena;
+$('pular').onclick=e=>{e.stopPropagation();if(cena)fimCena()};
 
 // ===== COMBATE =====
 function procurado(){estrelas=Math.min(MAXE,estrelas+1);semCrime=0}
@@ -968,7 +1140,7 @@ function ferirPol(c,d){
     faisca(c.x,c.z,25,FOGO);
     scene.remove(c.mesh);
     policia.splice(policia.indexOf(c),1);
-    esperaPol=missao&&missao.id===7?1.5:6;
+    esperaPol=missao&&MISSOES[missao.id].p[0].k==='cacar'?1.5:6;
     if(missao)missao.k++;
     procurado();
     msg(c.bl?'Caveirão fora de combate! 💥':'A viatura pediu arrego! 🚓💨');
@@ -1114,7 +1286,7 @@ $('loja').onclick=e=>{
   if(!bt)return;
   const a=bt.dataset.a,k=a[0],i=+a.slice(1);
   if(k==='x'){$('loja').hidden=true;pausado=false;return}
-  if(k==='y'){$('loja').hidden=true;pausado=false;iniciar(pend);return}
+  if(k==='y'){$('loja').hidden=true;comecarCap(pend);return}
   if(k==='S'){salvar();msg('💾 Jogo salvo! Dinheiro, armas, casas e história.',2.5);return}
   if(k==='M'){salvar();location.reload();return}
   if(k==='d'){J.vida=100;salvar();msg('Zzz... acordou novo em folha! 😴',2);return menu(menuTipo)}
@@ -1178,6 +1350,11 @@ function entrar(){
   if(s.k==='fug'){estrelas=Math.max(estrelas,s.e);semCrime=0}
   if(s.k==='cacar'){estrelas=3;semCrime=0}
 }
+function comecarCap(i){ // cutscene de abertura (se tiver) e começa a missão
+  const q=MISSOES[i];
+  if(q.c)tocarCena(q.c,()=>iniciar(i));
+  else{pausado=false;iniciar(i)}
+}
 function iniciar(id){
   const q=MISSOES[id],p0=q.p[0];
   missao={id,p:0,t:q.t,k:0};
@@ -1185,7 +1362,7 @@ function iniciar(id){
   if(q.carro){const c=carro(q.carro[0],q.carro[1],0,q.carro[2],q.carro[3]);carros.push(c);missao.carro=c}
   if(q.ini)spawnIni(q.ini);
   if(q.reviver)reviverSegs(q.reviver);
-  msg(q.i,4.5);
+  if(!q.c)msg(q.i,4.5);
   entrar();
 }
 function fim(){missao=null;podeMissao=false;limparGang();crack=null}
@@ -1196,7 +1373,13 @@ function vencer(){
   if(q.h&&!hist.includes(q.h))hist.push(q.h);
   salvar();
   fim();
-  msg(q.h===HISTN?`🎉 FIM DA HISTÓRIA! 100% — o Rio é do Loko! +R$${R(q.r)}`:`✅ ${q.n}: cumprida! +R$${R(q.r)}${q.h?` · 📖 História ${pct()}%`:''}`,5);
+  msg(q.h===HISTN?`🎉 FIM DA HISTÓRIA! 100% +R$${R(q.r)}`:`✅ ${q.n}: cumprida! +R$${R(q.r)}${q.h?` · 📖 ${pct()}%`:''}`,5);
+  const nx=()=>{ // capítulos seguidos começam sozinhos
+    const i=MISSOES.findIndex(w=>w.h===hist.length+1);
+    if(i>=0&&MISSOES[i].auto&&!pausado){pend=i;podeMissao=false;comecarCap(i)}
+  };
+  if(q.f)setTimeout(()=>{if(!pausado)tocarCena(q.f,nx)},1500);
+  else setTimeout(nx,2800);
 }
 function avancar(){
   if(++missao.p>=MISSOES[missao.id].p.length)return vencer();
@@ -1404,15 +1587,15 @@ function seta(o,cor,t){ // marca no mapa, grudada na borda se estiver longe
   ctx.fillRect(55+dx*k-t/2,55+dz*k-t/2,t,t);
 }
 function minimapa(){
-  ret('#5cab4a',-1000,-1200,1000,400);
+  ret('#5cab4a',-1500,-1900,1500,400);
   ret('#aaa',-47,-300,320,155);
-  ret('#a9c78d',320,-285,900,155);
+  ret('#a9c78d',320,-285,1300,155);
   HILLS.forEach(h=>{ctx.fillStyle=h[5]?'#8a6d4b':'#3f7d3a';ctx.beginPath();ctx.arc(mx(h[0]),mz(h[1]),h[2]*.9*ES,0,7);ctx.fill()});
   ret('#2b8bd8',-205,-425,-95,-355);
   ret('#2b8bd8',-790,30,-690,90);
-  ret('#cfcfcf',-900,155,900,185);
-  ret('#f2d68a',-900,185,900,235);
-  ret('#1e88d8',-900,235,900,400);
+  ret('#cfcfcf',-1300,155,1300,185);
+  ret('#f2d68a',-1300,185,1300,235);
+  ret('#1e88d8',-1300,235,1300,400);
   ctx.fillStyle='#444';
   VIAS.forEach(q=>q.v?ctx.fillRect(mx(q.r)-2,mz(q.a),4,(q.b-q.a)*ES):ctx.fillRect(mx(q.a),mz(q.r)-2,(q.b-q.a)*ES,4));
   ctx.fillStyle='#fff';ctx.fillRect(mx(CR.x)-3,mz(CR.z)-3,6,6);
@@ -1559,7 +1742,12 @@ addEventListener('contextmenu',e=>e.preventDefault());
 // ===== MENU INICIAL =====
 $('resumo').textContent=temSave?`📖 História ${pct()}% · R$ ${R(grana)}`:'Bem-vindo ao Rio, Loko!';
 $('bCont').hidden=!temSave;
-function comecar(){$('inicio').hidden=true;pausado=false;iniciado=true}
+function comecar(){
+  $('inicio').hidden=true;
+  iniciado=true;
+  if(!visto){visto=true;salvar();tocarCena(INTRO,null)}
+  else pausado=false;
+}
 $('bCont').onclick=comecar;
 $('bNovo').onclick=()=>{
   if(!temSave)return comecar();
@@ -1574,6 +1762,10 @@ function loop(agora){
   const dt=lim((agora-antes)/1000,0,.05);
   antes=agora;
   if(!pausado)atualizar(dt);
+  if(cena)orbita(dt);
+  nuvens.forEach(c=>{c.position.x+=dt*4;if(c.position.x>1500)c.position.x=-1500});
+  marTex.offset.x+=dt*.006;
+  marTex.offset.y+=dt*.003;
   hud();
   ceu.position.copy(camera.position);
   renderer.render(scene,camera);
@@ -1585,4 +1777,3 @@ try{if(sessionStorage.getItem('auto')){sessionStorage.removeItem('auto');comecar
 </script>
 </body>
   </html>
-  

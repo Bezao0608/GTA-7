@@ -1,0 +1,16 @@
+{
+  "name": "RIO LOKO 3D",
+  "short_name": "Rio Loko",
+  "description": "Jogo de mundo aberto 3D no Rio de Janeiro",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1e88d8",
+  "theme_color": "#1e88d8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

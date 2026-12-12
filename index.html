@@ -302,7 +302,7 @@ const MISSOES=[
   {n:'Golpe do Século',x:-1380,z:72,t:480,r:500000,reviver:'Banco Estelar',
    i:'Mestre do Crime: "O BANCO ESTELAR! R$ 1,5 milhão no cofre do 3º andar, seguranças pesados e polícia 5★. Deixe um carro na porta e fuja pro outro lado do mapa. Bônus de R$ 500 mil!" 🌟',
    p:[{k:'rob',n:'Banco Estelar',txt:'🌟 Suba até o cofre no 3º andar e arrombe (Roubar)'},{k:'ir',x:1440,z:150,car:1,keep:5,limpa:1,txt:'🚨 Fuja de CARRO até o outro lado do mapa! (5★)'}]},
-  // ---- modo história (28 capítulos) ----
+  // ---- modo história (38 capítulos, com 3 finais diferentes) ----
   {h:1,n:'Chegada no Morro',x:-64,z:-56,t:150,r:5000,
    i:'Tio Zé: "Bem-vindo ao morro, Loko!"',
    c:['Tio Zé|Fala, sobrinho! Bem-vindo à comunidade do morro.','Tio Zé|Aqui o sol nasce pra todo mundo... menos pro Barão, o dono do crime da cidade.','Tio Zé|Sobe a escadaria até o topo. Lá de cima eu te mostro tudo.'],
@@ -388,37 +388,130 @@ const MISSOES=[
    i:'Dona Marta: "Roube o livro-caixa da Delegacia!" 🚔',
    c:['Dona Marta (rádio)|Achei o celular do Barão. Tem mensagens do Senador Aurélio.','Dona Marta (rádio)|Ele quer derrubar o morro pra construir o Hotel Cristal. A polícia é dele.','Dona Marta (rádio)|Preciso do livro-caixa guardado na Delegacia da Zona Norte. Rouba de lá!'],
    p:[{k:'rob',n:'Delegacia',txt:'🚔 Roube o livro-caixa da Delegacia (Zona Norte)'},{k:'fug',e:3,txt:'🚨 Fuja da polícia do Senador'}]},
-  {h:22,auto:1,n:'Rumo ao Porto',x:REDA.x,z:REDA.z,t:240,r:8000,
+  {h:22,n:'Rastro do Dinheiro',x:95,z:130,t:220,r:14000,
+   i:'Dona Marta: "A Joalheria lava dinheiro pro Senador!" 💎',
+   c:['Dona Marta (rádio)|O livro-caixa mostra que a Joalheria Brilho lava dinheiro pro Senador.','Dona Marta (rádio)|Rouba o cofre de lá. As notas marcadas são a prova que faltava!'],
+   p:[{k:'rob',n:'Joalheria Brilho',txt:'💎 Roube o cofre da Joalheria Brilho (Roubar)'},{k:'fug',e:2,txt:'🚨 Fuja! Despiste a polícia'}]},
+  {h:23,n:'A Repórter em Perigo',x:-170,z:30,t:200,r:16000,ini:{x:-170,z:30,n:7,r0:8,r1:20,hp:50},
+   i:'Dona Marta: "Me emboscaram na favela!" 💀',
+   c:['Dona Marta (rádio)|Loko, socorro! Capangas do Senador me cercaram na favela!','Tio Zé|Corre, sobrinho! Não deixa nada acontecer com ela!'],
+   p:[{k:'mata',txt:'💀 Elimine os capangas e salve a Dona Marta'}]},
+  {h:24,auto:1,n:'Rumo ao Porto',x:REDA.x,z:REDA.z,t:240,r:8000,
    i:'Dona Marta: "Vá ao Porto!" ⚓',
    c:['Dona Marta (rádio)|O livro-caixa confirma: o Senador contrabandeia armas pelo Porto.','Dona Marta (rádio)|Vai pro Porto, no extremo leste. Vem de carro!'],
    p:[{k:'ir',x:PORTO.x-70,z:PORTO.z,car:1,txt:'⚓ Vá de carro até o Porto (extremo leste)'}]},
-  {h:23,auto:1,n:'Contrabando no Porto',x:PORTO.x-70,z:PORTO.z,t:240,r:20000,ini:{x:PORTO.x,z:PORTO.z,n:8,r0:10,r1:45,hp:60},
+  {h:25,auto:1,n:'Contrabando no Porto',x:PORTO.x-70,z:PORTO.z,t:240,r:20000,ini:{x:PORTO.x,z:PORTO.z,n:8,r0:10,r1:45,hp:60},
    i:'Capanga: "Ninguém passa!" 💀',
    c:['Capanga|Esse carregamento é do Senador! Ninguém passa!'],
    p:[{k:'mata',txt:'💀 Elimine os contrabandistas do Senador'}]},
-  {h:24,n:'O Sequestro',x:REDA.x,z:REDA.z,t:200,r:30000,
+  {h:26,auto:1,n:'Fuga do Cerco',x:PORTO.x-70,z:PORTO.z,t:200,r:14000,
+   i:'Dona Marta: "A polícia do Senador te cercou!" 🚨',
+   c:['Dona Marta (rádio)|Loko, o tiroteio chamou atenção! A polícia do Senador te cercou no Porto!','Dona Marta (rádio)|Foge pro esconderijo no morro, rápido!'],
+   p:[{k:'fug',e:3,txt:'🚨 Sobreviva à perseguição (3★)'},{k:'ir',x:DES.x,z:DES.z,limpa:1,txt:'🏃 Volte pro esconderijo no morro'}]},
+  {h:27,n:'O Sequestro',x:REDA.x,z:REDA.z,t:200,r:30000,
    i:'Dona Marta: "Sequestraram o Tio Zé!" 🚓',
    c:['Dona Marta|Loko... o Senador sequestrou o Tio Zé!','Dona Marta|Ele tá num comboio rumo à Serra Alta. Destrói as escoltas antes que cheguem!'],
    p:[{k:'cacar',n:5,txt:'🚓 Destrua 5 escoltas do comboio'}]},
-  {h:25,auto:1,n:'A Subida da Serra',x:-557,z:-1085,t:480,r:10000,
+  {h:28,n:'Resgate Precoce',x:REDA.x,z:REDA.z,t:180,r:14000,ini:{x:REDA.x+10,z:REDA.z-20,n:4,r0:6,r1:16,hp:45},
+   i:'Dona Marta: "Tem um comboio saindo agora!" 🚓',
+   c:['Dona Marta (rádio)|Achei um comboio suspeito saindo da cidade. Intercepta antes que fuja!'],
+   f:['Capanga|Ele não tá aqui, otário! Isso foi só uma isca!','Dona Marta (rádio)|Droga, era um comboio-isca! O Tio Zé deve estar na Serra Alta mesmo...'],
+   p:[{k:'cacar',n:4,txt:'🚓 Intercepte o comboio suspeito (destrua 4)'}]},
+  {h:29,auto:1,n:'A Subida da Serra',x:-557,z:-1085,t:480,r:10000,
    i:'Dona Marta: "Rumo ao Hotel Cristal!" 🏔️',
    c:['Dona Marta (rádio)|O comboio sumiu pela serra. O destino é o Hotel Cristal, no alto da montanha.','Dona Marta (rádio)|É um caminho longo, de carro. Boa sorte!'],
    p:[{k:'ir',x:HOTEL.x,z:HOTEL.z+34,car:1,txt:'🏔️ Suba a serra de carro até o Hotel Cristal'}]},
-  {h:26,auto:1,n:'Cerco ao Hotel',x:HOTEL.x,z:HOTEL.z+60,t:300,r:25000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:35,hp:60},
+  {h:30,auto:1,n:'Cerco ao Hotel',x:HOTEL.x,z:HOTEL.z+60,t:300,r:25000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:35,hp:60},
    i:'Senador (rádio): "Seguranças!" 💀',
    c:['Senador (rádio)|Quem diria... o moleque do morro chegou até aqui. Seguranças!'],
    p:[{k:'mata',txt:'💀 Elimine os seguranças do hotel'}]},
-  {h:27,auto:1,n:'Libertar o Tio Zé',x:HOTEL.x,z:HOTEL.z+45,t:420,r:100000,
+  {h:31,auto:1,n:'Libertar o Tio Zé',x:HOTEL.x,z:HOTEL.z+45,t:420,r:100000,
    i:'Dona Marta: "Liberte o Tio Zé!" 🔓',
    c:['Dona Marta (rádio)|O cativeiro deve ser dentro do hotel. Entra e liberta o Tio Zé!','Tio Zé|Sobrinho, o Senador guarda todas as provas num cofre. Se a gente pegar, ele cai!'],
    p:[{k:'ir',x:HOTEL.x-18,z:HOTEL.z-6,txt:'🔓 Chegue ao cativeiro, dentro do hotel',msg:'Tio Zé: "Sobrinho! Eu sabia que você vinha!" 🥹'},{k:'rob',n:'Cofre do Senador',txt:'💰 Arrombe o cofre do Senador (provas!)'},{k:'fug',e:3,txt:'🚨 Fuja do hotel com o Tio Zé!'}]},
-  {h:28,auto:1,n:'O Fim do Senador',x:HOTEL.x+20,z:HOTEL.z+45,t:420,r:300000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:30,hp:60,boss:450},
+  {h:32,auto:1,n:'O Fim do Senador',x:HOTEL.x+20,z:HOTEL.z+45,t:420,r:300000,ini:{x:HOTEL.x,z:HOTEL.z+25,n:10,r0:8,r1:30,hp:60,boss:450},
    i:'Senador: "Você é só um moleque de morro!" 👑',
    c:['Senador|Você é só um moleque de morro... Acha que pode me derrubar?','Tio Zé|Dá o troco, Loko! Pelo morro!'],
-   f:['Senador|Não... meu hotel... meu poder...','Dona Marta|As provas estão na imprensa! O Senador foi preso e o morro está salvo!','Tio Zé|Você é o orgulho da família, sobrinho!','|E assim, Loko virou lenda: o rei do morro que salvou o Rio. FIM. 🌴'],
-   p:[{k:'mata',txt:'👑 Derrote o Senador e a guarda dele'}]}
+   f:['Senador|Não... meu hotel... meu poder...','Dona Marta|As provas estão na imprensa! O Senador foi preso e o morro está salvo!','Tio Zé|Você é o orgulho da família, sobrinho!','|O Senador caiu. Mas o Rio inteiro agora olhava pro Loko, esperando ver o que ele faria com tudo isso...'],
+   p:[{k:'mata',txt:'👑 Derrote o Senador e a guarda dele'}]},
+  // ---- o grande dilema: a história se divide em 3 finais a partir daqui ----
+  {h:33,auto:1,decisao:1,n:'Uma Nova Vida',x:MX,z:MZ+10,t:300,r:0,
+   i:'Tio Zé: "E agora, sobrinho?" 🤔',
+   c:['Tio Zé|Com o Senador preso, o Rio inteiro fala do seu nome, Loko.','Dona Marta|Você pode reerguer o morro, virar o novo dono do crime, ou sumir com tudo isso. A escolha é sua.','Tio Zé|Sobe até o topo comigo. Vamos decidir seu futuro juntos.'],
+   p:[{k:'ir',x:MX,z:MZ+10,txt:'🏔️ Suba até o topo do morro pra decidir seu futuro'}]},
+  // ---- final 1: Herói do Morro ----
+  {h:34,rota:'heroi',auto:1,n:'Reerguer o Morro',x:MX,z:MZ+4,t:260,r:20000,
+   i:'Tio Zé: "Vamos reconstruir, sobrinho!" 🏘️',
+   c:['Tio Zé|Essa é a escolha de um homem de verdade! Vamos reerguer o morro com dinheiro limpo.','Dona Marta|Eu cuido da imprensa. Você leva os materiais de construção pra comunidade.'],
+   p:[[MX,MZ+10],[-110,75],[-230,20]].map(([x,z],i)=>({k:'ir',x,z,car:1,txt:`🧱 Leve os materiais ao ponto ${i+1}/3 (de carro!)`}))},
+  {h:35,rota:'heroi',n:'Os Últimos Capangas',x:-150,z:-50,t:220,r:16000,ini:{x:-150,z:-50,n:7,r0:8,r1:22,hp:50},
+   i:'Dona Neide: "Ainda tem capanga solto por aí!" 💀',
+   c:['Dona Neide|Loko, ainda tem resto de gangue do Senador assombrando a favela!','Dona Neide|Ninguém vai confiar na reconstrução com esses criminosos à solta.'],
+   p:[{k:'mata',txt:'💀 Limpe os últimos capangas da favela'}]},
+  {h:36,rota:'heroi',n:'Eleições no Morro',x:-64,z:-56,t:140,r:16000,
+   i:'Tio Zé: "Faz campanha, sobrinho!" 🗳️',
+   c:['Tio Zé|O povo quer votar em você pra liderar o morro! Passa nos bairros e pede voto.'],
+   p:[[95,135],[635,45],[-300,88]].map(([x,z],i)=>({k:'ir',x,z,car:1,txt:`🗳️ Peça votos no bairro ${i+1}/3 (de carro!)`}))},
+  {h:37,rota:'heroi',auto:1,n:'Ataque de Vingança',x:MX,z:MZ+4,t:260,r:20000,ini:{x:MX,z:MZ+4,n:9,r0:8,r1:24,hp:55,boss:300},
+   i:'Tio Zé: "Eles vieram atrás de nós!" 💀',
+   c:['|Na véspera da eleição, os restos da gangue do Senador atacam a festa no topo do morro.','Tio Zé|Defende o nosso povo, Loko!'],
+   p:[{k:'mata',txt:'💀 Defenda a festa do morro'}]},
+  {h:38,rota:'heroi',auto:1,n:'O Prefeito do Morro',x:MX,z:MZ+10,t:200,r:300000,
+   i:'Dona Marta: "Você venceu, Loko!" 🏆',
+   c:['Dona Marta|Apuração encerrada: Loko venceu por unanimidade!','Tio Zé|Sobe lá, novo líder do morro!'],
+   f:['Tio Zé|Olha o que você construiu, sobrinho. Isso aqui agora é seu, pro bem de todos.','Dona Marta|O morro nunca esteve tão seguro. E tudo começou com um moleque e um chinelo perdido.','|Loko virou o líder mais querido do Rio. Um final de herói. 🏘️🌴'],
+   p:[{k:'ir',x:MX,z:MZ+10,txt:'🏆 Suba até o topo pra assumir a liderança'}]},
+  // ---- final 2: Rei do Crime ----
+  {h:34,rota:'crime',auto:1,n:'Território Novo',x:95,z:-135,t:260,r:20000,
+   i:'Capanga: "Agora o território é seu!" 👑',
+   c:['Capanga|Com o Senador preso, o território tá livre. É pegar ou largar, chefe.','|Loko decide tomar o que restou do império criminoso.'],
+   p:[{k:'rob',n:'Supermercado Zona Sul',txt:'👑 Tome o Supermercado Zona Sul pra sua gangue (Roubar)'},{k:'rob',n:'Mercadão do Norte',txt:'👑 Tome o Mercadão do Norte (Roubar)'}]},
+  {h:35,rota:'crime',n:'Eliminar a Concorrência',x:MER.x-20,z:MER.z-20,t:220,r:18000,ini:{x:MER.x-20,z:MER.z-20,n:8,r0:8,r1:24,hp:55},
+   i:'Capanga: "Tem gangue rival no território!" 💀',
+   c:['Capanga|Chefe, uma gangue rival quer o mercado clandestino pra ela.','|Loko resolve do jeito que sabe.'],
+   p:[{k:'mata',txt:'💀 Elimine a gangue rival perto do mercado clandestino'}]},
+  {h:36,rota:'crime',n:'Corromper a Lei',x:60,z:150,t:160,r:18000,
+   i:'Capanga: "A lei tá incomodando, chefe." 🚓',
+   c:['Capanga|Uns policiais teimosos não aceitam suborno. Manda um recado, chefe.'],
+   p:[{k:'cacar',n:5,txt:'🚓 Destrua 5 viaturas pra "mandar o recado"'}]},
+  {h:37,rota:'crime',auto:1,n:'Guerra pelo Trono',x:DES.x,z:DES.z,t:260,r:22000,ini:{x:DES.x,z:DES.z,n:9,r0:8,r1:22,hp:55,boss:350},
+   i:'Capanga: "O chefão rival chegou!" 👑',
+   c:['|Um antigo sócio do Senador chega pra reclamar o trono do crime.','Capanga|Chefe, é ele ou nós!'],
+   p:[{k:'mata',txt:'👑 Derrote o chefão rival e os capangas dele'}]},
+  {h:38,rota:'crime',auto:1,n:'O Novo Rei do Rio',x:MX,z:MZ+10,t:200,r:1500000,
+   i:'Capanga: "Tudo seu, chefe." 👑',
+   c:['Capanga|Acabou, chefe. O Rio inteiro é seu agora.'],
+   f:['|Loko sobe no topo do morro, agora dono de cada esquina da cidade.','|Ninguém mais ousa desafiá-lo. Um final de poder... e de solidão. 👑🌴','|O novo Rei do Rio nunca mais teve uma noite tranquila de sono.'],
+   p:[{k:'ir',x:MX,z:MZ+10,txt:'👑 Suba até o topo do morro pra assumir o trono'}]},
+  // ---- final 3: Vida Nova ----
+  {h:34,rota:'fuga',auto:1,n:'Liquidando Tudo',x:GALPAO.x,z:GALPAO.z,t:260,r:14000,
+   i:'Loko: "Hora de sumir." ✈️',
+   c:['Loko|Chega de guerra. Vou vender tudo e sumir desse Rio.','Tio Zé|Se é isso que você quer, sobrinho... eu entendo.'],
+   p:[[GALPAO.x,GALPAO.z],[DES.x,DES.z],[MER.x,MER.z]].map(([x,z],i)=>({k:'ir',x,z,car:1,txt:`💼 Liquide os bens no ponto ${i+1}/3 (de carro!)`}))},
+  {h:35,rota:'fuga',n:'Um Último Golpe',x:455,z:53.5,t:260,r:16000,reviver:'Banco Carioca',
+   i:'Loko: "Preciso de grana pra viagem." 🏦',
+   c:['Loko|Pra recomeçar em outro lugar, vou precisar de uma última grana.'],
+   p:[{k:'rob',n:'Banco Carioca',txt:'🏦 Arrombe o cofre do Banco Carioca (Roubar)'},{k:'fug',e:2,txt:'🚨 Fuja! Despiste a polícia'}]},
+  {h:36,rota:'fuga',n:'Foragido',x:60,z:150,t:160,r:14000,
+   i:'Loko: "Esse golpe chamou atenção demais." 🚨',
+   c:['|O último golpe chamou a atenção de meio Rio de polícia.'],
+   p:[{k:'fug',e:4,txt:'🚨 Sobreviva à perseguição (4★)'}]},
+  {h:37,rota:'fuga',auto:1,n:'Despedida',x:TIO.x,z:TIO.z,t:220,r:12000,
+   i:'Tio Zé: "Dá um último adeus, sobrinho." 🥹',
+   c:['Tio Zé|Antes de ir, dá um último adeus pros lugares que você ama.'],
+   p:[[TIO.x,TIO.z],[CR.x,CR.z],[50,172]].map(([x,z],i)=>({k:'ir',x,z,txt:`🥹 Visite o lugar ${i+1}/3 pela última vez`,msg:i===0?'Tio Zé: "Cuida de você, sobrinho." 🥹':i===1?'O Cristo, de braços abertos, como sempre. ✝️':'A praia nunca foi tão bonita quanto hoje. 🏖️'}))},
+  {h:38,rota:'fuga',auto:1,n:'Vida Nova',x:PORTO.x-70,z:PORTO.z,t:200,r:400000,
+   i:'Loko: "É hora de partir." ⚓',
+   c:['Loko|Chegou a hora. O Rio vai continuar sem mim.'],
+   f:['|Loko embarca no navio do Porto, olhando o Rio desaparecer no horizonte.','|Ninguém nunca mais soube do Loko. Dizem que ele virou lenda em outro continente.','|Um final de liberdade... e de saudade. ✈️🌴'],
+   p:[{k:'ir',x:PORTO.x-70,z:PORTO.z,car:1,txt:'⚓ Vá de carro até o Porto pra embarcar'}]}
 ];
-const HISTN=MISSOES.filter(q=>q.h).length;
+const DECISOES=[
+  {k:'H',n:'🏘️ Reerguer o Morro',d:'Fique e lute pelo seu povo. O caminho do herói.'},
+  {k:'C',n:'👑 Tomar o Império',d:'Assuma o lugar do Senador. O caminho do crime.'},
+  {k:'F',n:'✈️ Sumir no Mundo',d:'Pegue a grana e desapareça. Vida nova, longe daqui.'}
+];
+const HISTN=new Set(MISSOES.filter(q=>q.h).map(q=>q.h)).size;
 const PONTOS=[],ROUBOS=[],RES=[],tetos=[],VIAS=[],FAIXAS=[],BANCOS=[],GUARDAS=[],GIROS=[];
 
 // ===== SAVE =====
@@ -435,6 +528,7 @@ const hist=(Array.isArray(S.hist)?S.hist:[]).filter(n=>Number.isInteger(n));
 let achou=!!S.achou,visto=!!S.visto,arma=S.arma>0&&mun[S.arma]>0?S.arma:0;
 if(!casas.includes('loko'))casas.unshift('loko');
 let roupa=Number.isInteger(S.roupa)&&S.roupa>=0&&S.roupa<ROUPAS.length?S.roupa:0,lar=typeof S.lar==='string'?S.lar:'loko';
+let rota=['heroi','crime','fuga'].includes(S.rota)?S.rota:null;
 const mobs=ITENS.map((_,i)=>S.mobs&&S.mobs[i]>0?S.mobs[i]|0:0),MOB={};
 if(S.mob&&typeof S.mob==='object'){for(const id in S.mob)if(Array.isArray(S.mob[id]))MOB[id]=Array.from({length:NSLOT},(_,k)=>Number.isInteger(S.mob[id][k])&&S.mob[id][k]>=0&&S.mob[id][k]<ITENS.length?S.mob[id][k]:-1)}
 else{mobs[1]=1;mobs[3]=1;MOB.loko=[3,-1,1,-1,-1,-1]}
@@ -443,7 +537,7 @@ const uso=i=>Object.values(MOB).reduce((a,L)=>a+L.filter(v=>v===i).length,0);
 const pct=()=>Math.round(hist.length/HISTN*100);
 const posSalva=S.pos&&Number.isFinite(S.pos.x)&&Number.isFinite(S.pos.z)?S.pos:null;
 let iniciado=false;
-const salvar=()=>{try{localStorage.setItem('rioloko3',JSON.stringify({grana,mun,arma,donos,casas,hist,achou,visto,mobs,mob:MOB,roupa,lar,pos:iniciado?{x:J.x,z:J.z}:S.pos}))}catch(e){}};
+const salvar=()=>{try{localStorage.setItem('rioloko3',JSON.stringify({grana,mun,arma,donos,casas,hist,achou,visto,mobs,mob:MOB,roupa,lar,rota,pos:iniciado?{x:J.x,z:J.z}:S.pos}))}catch(e){}};
 
 // ===== TERRENO E COLISÃO =====
 const altura=(x,z)=>{
@@ -1552,7 +1646,7 @@ function trocar(){
 function menu(tipo){
   menuTipo=tipo;pausado=true;soltar();
   const b=(a,t,s)=>`<button data-a="${a}">${t}${s?`<br><small>${s}</small>`:''}</button>`;
-  const T={loja:'🔫 Armaria',conc:'🚗 Concessionária',casa:'🏠 '+(casaAt?casaAt.n:'Sua casa'),imob:'🏢 Imobiliária Loko',galpao:'🏭 Seu galpão',missao:'🟡 Missão',mercado:'🕶️ Depósito do Zé',pausa:'⏸ Pausa',moveis:'🛋️ Móveis Lokão',roupa:'👕 Guarda-roupa',mob:'🛋️ Mobiliar a casa',mobItem:'🛋️ Escolha o móvel'};
+  const T={loja:'🔫 Armaria',conc:'🚗 Concessionária',casa:'🏠 '+(casaAt?casaAt.n:'Sua casa'),imob:'🏢 Imobiliária Loko',galpao:'🏭 Seu galpão',missao:'🟡 Missão',mercado:'🕶️ Depósito do Zé',pausa:'⏸ Pausa',moveis:'🛋️ Móveis Lokão',roupa:'👕 Guarda-roupa',mob:'🛋️ Mobiliar a casa',mobItem:'🛋️ Escolha o móvel',decisao:'🌟 Uma Escolha'};
   let h=`<h2>${T[tipo]}</h2><p>R$ ${R(grana)} · ❤️ ${Math.ceil(J.vida)} · 🛡️ ${Math.ceil(J.col)}</p>`;
   if(tipo==='loja')h+=ARMAS.map((w,i)=>i&&!w.ilegal?b('w'+i,`${w.n}: R$ ${R(w.preco)}`,`dano ${w.dano} · +${w.mun} munição (você tem ${mun[i]})`):'').join('')+b('v','❤️ Kit de vida (+50): R$ 400')+b('k','🛡️ Colete (+50): R$ 1.500');
   if(tipo==='conc')h+=TIPOS.map((t,i)=>t.oculto||t.mercado?'':b('c'+i,`${t.n}: R$ ${R(t.preco)}`,`${Math.round(t.v*3.6)} km/h`)).join('')+`<p><small>Vagas: ${donos.length}/${vagas().length}</small></p>`;
@@ -1565,9 +1659,10 @@ function menu(tipo){
   if(tipo==='imob')h+=IMOVEIS.map((im,i)=>im.loko?'':b('i'+i,`${im.n}: R$ ${R(im.preco)}`,casas.includes(im.id)?'✅ Já é seu':'Dormir, salvar e renascer lá')).join('')+b('G',`🏭 ${GALPAO.n}: R$ ${R(GALPAO.preco)}`,casas.includes('galpao')?'✅ Já é seu':'Guarde seus carros aqui');
   if(tipo==='galpao')h+=`<p>${donos.length}/${vagas().length} vagas ocupadas</p>`+(J.carro&&!J.carro.meu?b('g','🔒 Guardar este carro aqui'):'<p><small>Dirija um carro roubado até aqui pra guardar.</small></p>');
   if(tipo==='missao'){const q=MISSOES[pend];h+=`<p>${q.h?'📖 Capítulo '+q.h+' · ':''}${q.n}</p><p>${q.i}</p><p>Recompensa: R$ ${R(q.r)}</p>`+b('y','✅ SIM, bora!')}
-  if(tipo==='pausa'){const prox=MISSOES.find(q=>q.h===hist.length+1);h+=`<p>📖 História: ${pct()}% (${hist.length}/${HISTN})</p><p><small>${prox?'Próximo: '+prox.n:'🏆 História completa!'}</small></p>`+b('S','💾 Salvar agora')+b('M','🏠 Menu inicial')}
+  if(tipo==='pausa'){const prox=MISSOES.find(q=>q.h===hist.length+1&&(!q.rota||q.rota===rota));h+=`<p>📖 História: ${pct()}% (${hist.length}/${HISTN})</p><p><small>${prox?'Próximo: '+prox.n:'🏆 História completa!'}</small></p>`+b('S','💾 Salvar agora')+b('M','🏠 Menu inicial')}
+  if(tipo==='decisao')h+='<p>Escolha o que o Loko vai fazer com tudo isso. Essa escolha muda o final do jogo!</p>'+DECISOES.map(d=>b('e'+d.k,d.n,d.d)).join('');
   const vol=tipo==='roupa'||tipo==='mob'?'H':tipo==='mobItem'?'F':'x';
-  $('loja').firstElementChild.innerHTML=h+`<button data-a="${vol}" style="background:#fff">${vol!=='x'?'⬅ VOLTAR':tipo==='missao'?'NÃO, agora não':tipo==='pausa'?'▶ VOLTAR AO JOGO':'SAIR'}</button>`;
+  $('loja').firstElementChild.innerHTML=h+(tipo==='decisao'?'':`<button data-a="${vol}" style="background:#fff">${vol!=='x'?'⬅ VOLTAR':tipo==='missao'?'NÃO, agora não':tipo==='pausa'?'▶ VOLTAR AO JOGO':'SAIR'}</button>`);
   $('loja').hidden=false;
 }
 $('loja').onclick=e=>{
@@ -1576,6 +1671,20 @@ $('loja').onclick=e=>{
   const a=bt.dataset.a,k=a[0],i=+a.slice(1);
   if(k==='x'){$('loja').hidden=true;pausado=false;return}
   if(k==='y'){$('loja').hidden=true;comecarCap(pend);return}
+  if(k==='e'){
+    const mp={eH:'heroi',eC:'crime',eF:'fuga'};
+    rota=mp[a];
+    grana+=decisaoR;
+    if(decisaoH&&!hist.includes(decisaoH))hist.push(decisaoH);
+    salvar();
+    $('loja').hidden=true;pausado=false;
+    msg('🌟 Caminho escolhido: '+({heroi:'Herói do Morro',crime:'Rei do Crime',fuga:'Vida Nova'}[rota]),3);
+    setTimeout(()=>{
+      const i2=MISSOES.findIndex(w=>w.h&&ativa(w));
+      if(i2>=0&&MISSOES[i2].auto){pend=i2;podeMissao=false;comecarCap(i2)}
+    },500);
+    return;
+  }
   if(k==='S'){salvar();msg('💾 Jogo salvo! Dinheiro, armas, casas e história.',2.5);return}
   if(k==='M'){salvar();location.reload();return}
   if(k==='H')return menu('casa');
@@ -1639,7 +1748,7 @@ $('loja').onclick=e=>{
 
 // ===== MISSÕES E MODO HISTÓRIA =====
 const passo=()=>MISSOES[missao.id].p[missao.p];
-const ativa=q=>!q.h||q.h===hist.length+1;
+const ativa=q=>!q.h||(q.h===hist.length+1&&(!q.rota||q.rota===rota));
 function limparGang(){
   for(let i=peds.length-1;i>=0;i--)if(peds[i].ini===3){scene.remove(peds[i].mesh);peds.splice(i,1)}
 }
@@ -1672,16 +1781,19 @@ function iniciar(id){
   entrar();
 }
 function fim(){missao=null;podeMissao=false;limparGang();crack=null}
+let decisaoH=null,decisaoR=0;
+function abrirDecisao(q){decisaoH=q.h;decisaoR=q.r||0;fim();tocarCena(['Tio Zé|E agora, sobrinho? O que você vai fazer com tudo isso?','Dona Marta|O Rio inteiro tá de olho em você, Loko. Escolhe o seu caminho.'],()=>menu('decisao'))}
 function falhar(t){fim();msg(t,4)}
 function vencer(){
   const q=MISSOES[missao.id];
+  if(q.decisao)return abrirDecisao(q);
   grana+=q.r;
   if(q.h&&!hist.includes(q.h))hist.push(q.h);
   salvar();
   fim();
   msg(q.h===HISTN?`🎉 FIM DA HISTÓRIA! 100% +R$${R(q.r)}`:`✅ ${q.n}: cumprida! +R$${R(q.r)}${q.h?` · 📖 ${pct()}%`:''}`,5);
   const nx=()=>{ // capítulos seguidos começam sozinhos
-    const i=MISSOES.findIndex(w=>w.h===hist.length+1);
+    const i=MISSOES.findIndex(w=>w.h&&ativa(w));
     if(i>=0&&MISSOES[i].auto&&!pausado){pend=i;podeMissao=false;comecarCap(i)}
   };
   if(q.f)setTimeout(()=>{if(!pausado)tocarCena(q.f,nx)},1500);
@@ -1697,7 +1809,7 @@ function missoes(dt){
   if(!missao){
     const i=MISSOES.findIndex(q=>ativa(q)&&dist(q,J)<3);
     if(podeMissao&&i>=0){podeMissao=false;pend=i;menu('missao')}
-    const prox=MISSOES.find(q=>q.h===hist.length+1);
+    const prox=MISSOES.find(q=>q.h===hist.length+1&&(!q.rota||q.rota===rota));
     $('obj').textContent=`📖 História ${pct()}%`+(prox?` · 💗 ${prox.n}`:' · 🏆 completa!')+' · 🟡 livres';
     return;
   }
@@ -1925,7 +2037,7 @@ function minimapa(){
   carros.forEach(c=>pt(c,c.meu?'#0ef':'#fff',3));
   policia.forEach(c=>pt(c,(tempo*6|0)%2?'#f00':'#00f',6));
   if(alvo.visible)seta(alvo.position,'#f0a',8);
-  else if(!missao){const prox=MISSOES.find(q=>q.h===hist.length+1);if(prox)seta(prox,'#f6f',8)}
+  else if(!missao){const prox=MISSOES.find(q=>q.h===hist.length+1&&(!q.rota||q.rota===rota));if(prox)seta(prox,'#f6f',8)}
   ctx.save();
   ctx.translate(55,55);
   ctx.rotate(Math.PI-J.a);

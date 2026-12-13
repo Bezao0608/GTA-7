@@ -179,7 +179,8 @@ const TIPOS=[
   {n:'Supercarro Dragão',preco:90000,cor:0x6a00f4,v:52,ac:38,l:4.7,h:.5},
   {n:'Caveirão',preco:0,cor:0x222a33,v:20,ac:14,l:5.4,h:1.4,oculto:1},
   {n:'Carro-forte',preco:120000,cor:0x4b5320,v:30,ac:20,l:5.2,h:1.7,mercado:1,blind:.2},
-  {n:'Tanque de Guerra',preco:400000,cor:0x4b5a2e,v:20,ac:12,l:6.4,h:1,mercado:1,blind:.08,tanque:1}
+  {n:'Tanque de Guerra',preco:400000,cor:0x4b5a2e,v:20,ac:12,l:6.4,h:1,mercado:1,blind:.08,tanque:1},
+  {n:'Jato Particular',preco:1100000,cor:0xeef2f5,v:340,ac:70,l:11,h:2.4,mercado:1,jato:1}
 ];
 const CAVEIRAO=6;
 const ARMAS=[
@@ -255,10 +256,11 @@ const ITENS=[ // n=nome, p=preço, z=[largura,fundo,altura] do bloqueio, mk=mode
   {n:'Home theater 4K',p:45000,z:[4.4,1.2,3],mk:g=>{m('box',0x111111,4.2,2.4,.2,0,1.9,0,g);m('box',0x00e5ff,3.9,2.1,.05,0,1.9,.12,g);for(const q of [-2.4,2.4])m('box',0x222222,.5,1.6,.5,q,.8,.1,g);m('box',0x222222,3,.3,.4,0,.35,.3,g)}},
   {n:'Armadura Iron Loko',p:120000,z:[1.8,1.8,3.6],mk:g=>{m('box',0x444444,1.6,.5,1.6,0,.25,0,g);const q=pessoa(0xb30000,0xd4a017);q.scale.set(1.15,1.15,1.15);q.position.y=.5;m('esf',0x9ff8ff,.4,.4,.12,0,1.9,.3,q);g.add(q)}}
 ];
-const NSLOT=6,nslots=im=>im.w<12?3:im.w<17?4:6;
+const NSLOT=10,nslots=im=>im.w<12?3:im.w<17?4:im.w<20?6:im.w<26?8:10;
 function slotPos(im,k){ // [x, z, giro] dos espaços de móvel dentro da casa
   const iw=im.porta?-1:1,zb=im.z-iw*im.d/2+iw*2.3,r0=iw>0?0:Math.PI;
-  return [[im.x-im.w*.3,zb,r0],[im.x,zb,r0],[im.x+im.w*.3,zb,r0],[im.x-im.w/2+2.3,im.z,Math.PI/2],[im.x+im.w/2-2.3,im.z,-Math.PI/2],[im.x+im.w*.18,im.z-iw*im.d*.2,r0]][k];
+  return [[im.x-im.w*.3,zb,r0],[im.x,zb,r0],[im.x+im.w*.3,zb,r0],[im.x-im.w/2+2.3,im.z,Math.PI/2],[im.x+im.w/2-2.3,im.z,-Math.PI/2],[im.x+im.w*.18,im.z-iw*im.d*.2,r0],
+    [im.x-im.w*.18,im.z-iw*im.d*.2,r0],[im.x-im.w/2+2.3,im.z-iw*im.d*.38,Math.PI/2],[im.x+im.w/2-2.3,im.z-iw*im.d*.38,-Math.PI/2],[im.x,im.z-iw*im.d*.45,r0]][k];
 }
 const GALPAO={id:'galpao',n:'Galpão (12 vagas)',preco:80000,x:262,z:-87};
 const MISSOES=[
@@ -302,7 +304,7 @@ const MISSOES=[
   {n:'Golpe do Século',x:-1380,z:72,t:480,r:500000,reviver:'Banco Estelar',
    i:'Mestre do Crime: "O BANCO ESTELAR! R$ 1,5 milhão no cofre do 3º andar, seguranças pesados e polícia 5★. Deixe um carro na porta e fuja pro outro lado do mapa. Bônus de R$ 500 mil!" 🌟',
    p:[{k:'rob',n:'Banco Estelar',txt:'🌟 Suba até o cofre no 3º andar e arrombe (Roubar)'},{k:'ir',x:1440,z:150,car:1,keep:5,limpa:1,txt:'🚨 Fuja de CARRO até o outro lado do mapa! (5★)'}]},
-  // ---- modo história (38 capítulos, com 3 finais diferentes) ----
+  // ---- modo história (28 capítulos) ----
   {h:1,n:'Chegada no Morro',x:-64,z:-56,t:150,r:5000,
    i:'Tio Zé: "Bem-vindo ao morro, Loko!"',
    c:['Tio Zé|Fala, sobrinho! Bem-vindo à comunidade do morro.','Tio Zé|Aqui o sol nasce pra todo mundo... menos pro Barão, o dono do crime da cidade.','Tio Zé|Sobe a escadaria até o topo. Lá de cima eu te mostro tudo.'],
@@ -524,6 +526,7 @@ else try{grana=Math.max(1500,JSON.parse(localStorage.getItem('rioloko')).grana||
 const mun=ARMAS.map((w,i)=>S.mun&&S.mun[i]>0?S.mun[i]:0);
 const casas=(Array.isArray(S.casas)?S.casas:[]).filter(id=>id==='galpao'||IMOVEIS.some(i=>i.id===id));
 const donos=(Array.isArray(S.donos)?S.donos:[]).filter(o=>o&&TIPOS[o.t]&&!TIPOS[o.t].oculto);
+donos.forEach(o=>{if(!o.casa)o.casa=casas.includes('galpao')?'galpao':'loko'});
 const hist=(Array.isArray(S.hist)?S.hist:[]).filter(n=>Number.isInteger(n));
 let achou=!!S.achou,visto=!!S.visto,arma=S.arma>0&&mun[S.arma]>0?S.arma:0;
 if(!casas.includes('loko'))casas.unshift('loko');
@@ -794,8 +797,8 @@ function casa(x,z,w,d,h,cor,o){ // prédio oco com porta aberta (+z, ou -z se o.
     };
     for(let k=0;k<rows;k++){
       const py=y+1.9+k*fh;
-      for(let a=x-w/2+2.6;a<x+w/2-2;a+=sw){
-        if(Math.abs(a-x)>g/2+1.5||(k>0&&!o.sfr))jan(a,py,fc,0);
+      for(let a=x-w/2+2.6;a<x+w/2-2;a+=sw){        
+      if(Math.abs(a-x)>g/2+1.5||(k>0&&!o.sfr))jan(a,py,fc,0);
         jan(a,py,bc,0);
       }
       for(let c=Math.min(zb,zf)+3;c<Math.max(zb,zf)-2;c+=sw)for(const s of [-1,1])jan(x+s*(w/2+sp),py,c,1);
@@ -869,6 +872,14 @@ function carro(x,z,a,cor,t){
     m('cil',cor,2.4,.9,2.4,0,2.3,-.4,g);
     m('box',0x2b2b2b,.35,.35,3.6,0,2.4,1.9,g);
     sombra(g,4,L+.6);
+  }else if(T.jato){
+    m('box',cor,2.2,1.5,L,0,1.25,0,g);
+    m('cone',cor,1.9,2.6,1.9,0,1.25,L/2-.1,g).rotation.x=Math.PI/2;
+    m('box',0x1b2733,1.5,.85,L*.28,0,1.85,L*.08,g);
+    for(const s of [-1,1])m('box',cor,4.6,.18,L*.48,s*3.3,1.05,-L*.04,g);
+    m('box',cor,.18,1.7,1.8,0,2.05,-L/2+.6,g);
+    for(const s of [-1,1])m('cil',0x2b2b2b,.55,1.3,.55,s*.95,.85,-L/2+.3,g).rotation.x=Math.PI/2;
+    sombra(g,2.8,L+.6);
   }else{
     m('box',cor,2.2,.8,L,0,.9,0,g);
     m('box',cor,2,H,L*.5,0,1.3+H/2,-.3,g);
@@ -992,6 +1003,7 @@ function armaria(x,z,n){
   v.rotation.y=n?Math.PI:0;
   ponto(x,z,'loja',0x00ff88);
 }
+
 // ===== RESERVAS (lugares que as casas aleatórias não ocupam) =====
 RES.push([MX,MZ,30],[DES.x,DES.z,22],[-55,-4,14],[TIO.x,TIO.z,10],[-60,-22,7],[185,-45,16],[GALPAO.x,GALPAO.z,34],[265,20,34],[MER.x,MER.z,14],
   [-150,-390,72],[-740,60,72],[-300,88,18],[-480,92,12],[CR.x,CR.z,40],[1000,42,24],[1190,160,100],[HOTEL.x,HOTEL.z,75],[-1380,42,46],[SK.x,SK.z,70],[1440,150,30],[-30,172,16]);
@@ -1388,8 +1400,26 @@ BANCOS.forEach(b=>POSTOS.slice(0,b.seg).forEach(([dx,dz])=>peds.push({x:b.x+dx,z
 GUARDAS.forEach(g=>{const m2=pessoa(0x0b0b0b,0x2b2b3b);m2.scale.set(1.12,1.12,1.12);peds.push({x:g.x,z:g.z,px:g.x,pz:g.z,y0:g.y0,a:0,t:0,tonto:0,medo:0,liso:0,hp:150,hp0:150,dmg:12,ini:2,bn:'Banco Estelar',zona:[BE.x-19,BE.x+19,BE.z-13,BE.z+13],tiro:rnd(.5,1.5),mesh:m2})});
 const reviverSegs=n=>peds.forEach(p=>{if(p.ini===2&&(!n||p.bn===n)){p.hp=p.hp0||70;p.tonto=0;p.x=p.px;p.z=p.pz;p.a=0}});
 
-const vagas=()=>casas.includes('galpao')?GALPAO.vagas:GAR;
-donos.slice(0,vagas().length).forEach((o,i)=>{const v=vagas()[i],c=carro(v[0],v[1],v[2],o.c,o.t);c.meu=1;carros.push(c)});
+function vagasDe(id){
+  if(id==='galpao')return GALPAO.vagas;
+  if(id==='loko'||!id)return GAR;
+  const im=IMOVEIS.find(i=>i.id===id);
+  if(!im)return GAR;
+  const n=id==='stark'?4:im.w<14?2:im.w<22?3:4,[sx,sz]=im.sp;
+  return Array.from({length:n},(_,k)=>[sx+(k-(n-1)/2)*6,sz,1.57]);
+}
+const casaMaisCara=()=>{const ps=casas.filter(id=>id!=='galpao').map(id=>IMOVEIS.find(i=>i.id===id)).filter(Boolean);return ps.length?ps.reduce((a,b)=>b.preco>a.preco?b:a).id:'loko'};
+const alvoCasa=()=>casas.includes('galpao')?'galpao':casaMaisCara();
+const naVaga=id=>donos.filter(o=>(o.casa||'loko')===id).length;
+const vagas=()=>vagasDe(alvoCasa());
+{
+  const porCasa={};
+  donos.forEach(o=>{const id=o.casa||'loko';(porCasa[id]=porCasa[id]||[]).push(o)});
+  Object.keys(porCasa).forEach(id=>{
+    const vs=vagasDe(id);
+    porCasa[id].slice(0,vs.length).forEach((o,i)=>{const v=vs[i],c=carro(v[0],v[1],v[2],o.c,o.t);c.meu=1;c.casa=id;carros.push(c)});
+  });
+}
 setInterval(()=>{if(iniciado)salvar()},3000);
 function atualizarImoveis(){
   IMOVEIS.forEach(im=>{const o=casas.includes(im.id);if(im.s1){im.s1.visible=!o;im.s2.visible=o}im.pt.o.visible=o});
@@ -1649,15 +1679,15 @@ function menu(tipo){
   const T={loja:'🔫 Armaria',conc:'🚗 Concessionária',casa:'🏠 '+(casaAt?casaAt.n:'Sua casa'),imob:'🏢 Imobiliária Loko',galpao:'🏭 Seu galpão',missao:'🟡 Missão',mercado:'🕶️ Depósito do Zé',pausa:'⏸ Pausa',moveis:'🛋️ Móveis Lokão',roupa:'👕 Guarda-roupa',mob:'🛋️ Mobiliar a casa',mobItem:'🛋️ Escolha o móvel',decisao:'🌟 Uma Escolha'};
   let h=`<h2>${T[tipo]}</h2><p>R$ ${R(grana)} · ❤️ ${Math.ceil(J.vida)} · 🛡️ ${Math.ceil(J.col)}</p>`;
   if(tipo==='loja')h+=ARMAS.map((w,i)=>i&&!w.ilegal?b('w'+i,`${w.n}: R$ ${R(w.preco)}`,`dano ${w.dano} · +${w.mun} munição (você tem ${mun[i]})`):'').join('')+b('v','❤️ Kit de vida (+50): R$ 400')+b('k','🛡️ Colete (+50): R$ 1.500');
-  if(tipo==='conc')h+=TIPOS.map((t,i)=>t.oculto||t.mercado?'':b('c'+i,`${t.n}: R$ ${R(t.preco)}`,`${Math.round(t.v*3.6)} km/h`)).join('')+`<p><small>Vagas: ${donos.length}/${vagas().length}</small></p>`;
-  if(tipo==='mercado')h+='<p><small>Aqui ninguém pergunta nada...</small></p>'+ARMAS.map((w,i)=>w.ilegal?b('w'+i,`${w.n}: R$ ${R(w.preco)}`,`dano ${w.dano} · +${w.mun} munição (você tem ${mun[i]})`):'').join('')+TIPOS.map((t,i)=>t.mercado?b('c'+i,`${t.n}: R$ ${R(t.preco)}`,`${Math.round(t.v*3.6)} km/h · blindado`):'').join('')+`<p><small>Vagas: ${donos.length}/${vagas().length}</small></p>`;
+  if(tipo==='conc')h+=TIPOS.map((t,i)=>t.oculto||t.mercado?'':b('c'+i,`${t.n}: R$ ${R(t.preco)}`,`${Math.round(t.v*3.6)} km/h`)).join('')+`<p><small>Vagas: ${naVaga(alvoCasa())}/${vagas().length}</small></p>`;
+  if(tipo==='mercado')h+='<p><small>Aqui ninguém pergunta nada...</small></p>'+ARMAS.map((w,i)=>w.ilegal?b('w'+i,`${w.n}: R$ ${R(w.preco)}`,`dano ${w.dano} · +${w.mun} munição (você tem ${mun[i]})`):'').join('')+TIPOS.map((t,i)=>t.mercado?b('c'+i,`${t.n}: R$ ${R(t.preco)}`,`${Math.round(t.v*3.6)} km/h · blindado`):'').join('')+`<p><small>Vagas: ${naVaga(alvoCasa())}/${vagas().length}</small></p>`;
   if(tipo==='casa')h+=b('d','😴 Dormir','vida e colete cheios · salva · você renasce aqui')+b('R','👕 Guarda-roupa','trocar de roupa')+b('F','🛋️ Mobiliar','coloque os móveis que você comprou')+b('S','💾 Salvar agora');
   if(tipo==='moveis')h+='<p><small>Compre e depois instale nas suas casas (Mobiliar).</small></p>'+ITENS.map((q,i)=>b('l'+i,`${q.n}: R$ ${R(q.p)}`,`você tem ${mobs[i]}`)).join('');
   if(tipo==='roupa')h+=ROUPAS.map((r,i)=>b('r'+i,(roupa===i?'✅ ':'')+r[0])).join('');
   if(tipo==='mob'){const L=MOB[casaAt.id]||[];h+=Array.from({length:nslots(casaAt)},(_,k)=>b('s'+k,`Espaço ${k+1}: ${L[k]>=0?ITENS[L[k]].n:'vazio'}`)).join('')+'<p><small>Compre móveis na Loja de Móveis Lokão (praia, perto de Copacabana).</small></p>'}
   if(tipo==='mobItem'){const L=MOB[casaAt.id]||[];h+=`<p><small>Espaço ${slotSel+1}</small></p>`+b('m99','🚫 Deixar vazio')+ITENS.map((q,i)=>mobs[i]-uso(i)>0||L[slotSel]===i?b('m'+i,q.n+(L[slotSel]===i?' ✅':''),`disponíveis: ${mobs[i]-uso(i)+(L[slotSel]===i?1:0)}`):'').join('')}
   if(tipo==='imob')h+=IMOVEIS.map((im,i)=>im.loko?'':b('i'+i,`${im.n}: R$ ${R(im.preco)}`,casas.includes(im.id)?'✅ Já é seu':'Dormir, salvar e renascer lá')).join('')+b('G',`🏭 ${GALPAO.n}: R$ ${R(GALPAO.preco)}`,casas.includes('galpao')?'✅ Já é seu':'Guarde seus carros aqui');
-  if(tipo==='galpao')h+=`<p>${donos.length}/${vagas().length} vagas ocupadas</p>`+(J.carro&&!J.carro.meu?b('g','🔒 Guardar este carro aqui'):'<p><small>Dirija um carro roubado até aqui pra guardar.</small></p>');
+  if(tipo==='galpao')h+=`<p>${naVaga('galpao')}/${GALPAO.vagas.length} vagas ocupadas</p>`+(J.carro&&!J.carro.meu?b('g','🔒 Guardar este carro aqui'):'<p><small>Dirija um carro roubado até aqui pra guardar.</small></p>');
   if(tipo==='missao'){const q=MISSOES[pend];h+=`<p>${q.h?'📖 Capítulo '+q.h+' · ':''}${q.n}</p><p>${q.i}</p><p>Recompensa: R$ ${R(q.r)}</p>`+b('y','✅ SIM, bora!')}
   if(tipo==='pausa'){const prox=MISSOES.find(q=>q.h===hist.length+1&&(!q.rota||q.rota===rota));h+=`<p>📖 História: ${pct()}% (${hist.length}/${HISTN})</p><p><small>${prox?'Próximo: '+prox.n:'🏆 História completa!'}</small></p>`+b('S','💾 Salvar agora')+b('M','🏠 Menu inicial')}
   if(tipo==='decisao')h+='<p>Escolha o que o Loko vai fazer com tudo isso. Essa escolha muda o final do jogo!</p>'+DECISOES.map(d=>b('e'+d.k,d.n,d.d)).join('');
@@ -1708,9 +1738,9 @@ $('loja').onclick=e=>{
   if(k==='g'){
     const c=J.carro;
     if(!c||c.meu)return;
-    if(donos.length>=vagas().length)return msg('Galpão lotado! 🚧');
+    if(naVaga('galpao')>=GALPAO.vagas.length)return msg('Galpão lotado! 🚧');
     c.meu=1;
-    donos.push({t:c.t,c:c.cor});
+    donos.push({t:c.t,c:c.cor,casa:'galpao'});
     salvar();
     msg('Carro guardado no galpão! 🔐',2.5);
     return menu('galpao');
@@ -1721,6 +1751,8 @@ $('loja').onclick=e=>{
     if(grana<im.preco)return msg('Tá duro, hein? 💸');
     grana-=im.preco;
     casas.push(im.id);
+    if(k==='i'&&!casas.includes('galpao')&&donos.length)donos[0].casa=im.id;
+    if(im.id==='stark')donos.slice(0,4).forEach(o=>o.casa='stark');
     atualizarImoveis();
     salvar();
     msg(`🔑 ${im.n} agora é seu!`,3);
@@ -1730,7 +1762,7 @@ $('loja').onclick=e=>{
   if(k==='k'&&J.col>=100)return msg('Colete cheio! 🛡️');
   const preco=k==='v'?400:k==='k'?1500:k==='w'?ARMAS[i].preco:TIPOS[i].preco;
   if(grana<preco)return msg('Tá duro, hein? 💸');
-  if(k==='c'&&donos.length>=vagas().length)return msg('Sem vaga! Compre um galpão na Imobiliária 🏚️');
+  if(k==='c'&&naVaga(alvoCasa())>=vagas().length)return msg('Sem vaga! Compre um galpão na Imobiliária 🏚️');
   grana-=preco;
   if(k==='v')J.vida=Math.min(100,J.vida+50);
   else if(k==='k')J.col=Math.min(100,J.col+50);
@@ -1739,7 +1771,7 @@ $('loja').onclick=e=>{
     const sp=menuTipo==='mercado'?MDEL:DEL,c=carro(sp.x,sp.z,1.57,TIPOS[i].cor,i);
     c.meu=1;
     carros.push(c);
-    donos.push({t:i,c:TIPOS[i].cor});
+    donos.push({t:i,c:TIPOS[i].cor,casa:alvoCasa()});
     msg(`${TIPOS[i].n} novo na porta! 🔑`,3);
   }
   salvar();
@@ -1966,7 +1998,7 @@ function controlar(dt){
     J.x=c.x;J.z=c.z;J.a=c.a;
   }else{
     wl=nivel(J.x,J.z);
-    const esc=wl!==null?(correndo?7:4.6):(dPath(J.x,J.z)<2?.7:1)*(correndo?15:9);
+      const esc=wl!==null?(correndo?7:4.6):(dPath(J.x,J.z)<2?.7:1)*(correndo?15:9);
     J.a-=stick.x*2.8*dt;
     mover(J,Math.sin(J.a)*stick.y*esc*dt,Math.cos(J.a)*stick.y*esc*dt,.6);
     for(const o of carros){
@@ -1993,7 +2025,7 @@ function seguir(dt){
   const ang=J.a+camYaw,dc=J.carro?12:8,hc=(J.carro?6:5)+camPit*7,y=J.y;
   const sx=-Math.sin(ang)*dc,sz=-Math.cos(ang)*dc;
   let f=.15;
-  for(let k=.2;k<=1.01;k+=.05){ // não atravessa prédio
+  for(let k=.2;k<=1.01;k+=.05){
     if(bloqueado(J.x+sx*k,J.z+sz*k,.5,y+hc-1))break;
     f=k;
   }
@@ -2008,12 +2040,12 @@ let ctx=$('mapa').getContext('2d'),ES=.39,MC=J,MW=55,MH=55;
 const mx=v=>MW+(v-MC.x)*ES,mz=v=>MH+(v-MC.z)*ES;
 const ret=(c,x0,z0,x1,z1)=>{ctx.fillStyle=c;ctx.fillRect(mx(x0),mz(z0),(x1-x0)*ES,(z1-z0)*ES)};
 const pt=(o,c,t)=>{ctx.fillStyle=c;ctx.fillRect(mx(o.x)-t/2,mz(o.z)-t/2,t,t)};
-function seta(o,cor,t){ // marca no mapa, grudada na borda se estiver longe
+function seta(o,cor,t){
   const dx=(o.x-J.x)*ES,dz=(o.z-J.z)*ES,k=Math.min(1,50/(Math.max(Math.abs(dx),Math.abs(dz))||1));
   ctx.fillStyle=cor;
   ctx.fillRect(55+dx*k-t/2,55+dz*k-t/2,t,t);
 }
-function pintar(){ // terreno, água e ruas (minimapa e mapa completo)
+function pintar(){
   ret('#5cab4a',-1800,-2100,1800,400);
   ret('#aaa',-47,-300,320,155);
   ret('#a9c78d',320,-285,1500,155);
@@ -2045,7 +2077,6 @@ function minimapa(){
   ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.fill();
   ctx.restore();
 }
-// ---- mapa completo (toque no minimapa)
 const Zm={x:0,z:0,es:.13};
 let mapaAb=false,ICO=[],selI=null,md=null;
 function icones(){
@@ -2179,7 +2210,7 @@ function atualizar(dt){
     r.o.visible=r.t<=0;
     r.o.rotation.y=tempo*2;
   });
-  if(crack){ // arrombando o cofre
+  if(crack){
     if(dist(crack.r,J)>3.8||Math.abs(hy()-crack.r.y0)>3.5||J.carro){crack=null;msg('Desistiu do cofre! ❌',1.5)}
     else{
       estrelas=Math.max(estrelas,crack.r.e);
